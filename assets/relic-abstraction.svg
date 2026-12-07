@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="gAbs" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0d0a1a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5e6c8"/>
+      <stop offset="100%" stop-color="#cfa96e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#gAbs)"/>
+  <!-- Enchanted Scroll -->
+  <rect x="30" y="24" width="60" height="72" rx="6" fill="url(#scBody)" stroke="#e8b84b" stroke-width="3"/>
+  <rect x="22" y="18" width="76" height="12" rx="6" fill="#7c3aed" stroke="#fde08d" stroke-width="2"/>
+  <rect x="22" y="90" width="76" height="12" rx="6" fill="#7c3aed" stroke="#fde08d" stroke-width="2"/>
+  <!-- Arcane Interface Runes -->
+  <line x1="42" y1="44" x2="78" y2="44" stroke="#3b0764" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="42" y1="58" x2="72" y2="58" stroke="#3b0764" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="42" y1="72" x2="66" y2="72" stroke="#3b0764" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="76" cy="74" r="9" fill="#2dd4bf" stroke="#fff" stroke-width="1.8"/>
+</svg>

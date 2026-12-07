@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="arenaSky" cx="50%" cy="20%" r="80%">
+      <stop offset="0%" stop-color="#2f1e4f"/>
+      <stop offset="55%" stop-color="#141129"/>
+      <stop offset="100%" stop-color="#090714"/>
+    </radialGradient>
+    <radialGradient id="arenaFloor" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#242246"/>
+      <stop offset="68%" stop-color="#14152b"/>
+      <stop offset="100%" stop-color="#0a0a18"/>
+    </radialGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1100" height="420" fill="url(#arenaSky)"/>
+
+  <!-- Glowing Full Moon / Arcane Eclipse -->
+  <circle cx="550" cy="110" r="64" fill="#fde68a" opacity="0.12"/>
+  <circle cx="550" cy="110" r="42" fill="#f6c453" opacity="0.22"/>
+  <circle cx="550" cy="110" r="36" fill="#171230"/>
+
+  <!-- Ancient Nusantara Candi Colosseum Pillars -->
+  <g fill="#121024" stroke="#e8b84b" stroke-opacity="0.24" stroke-width="1.5">
+    <path d="M55 290 L75 95 L130 95 L150 290 Z"/>
+    <path d="M210 275 L224 135 L268 135 L282 275 Z"/>
+    <path d="M818 275 L832 135 L876 135 L890 275 Z"/>
+    <path d="M950 290 L970 95 L1025 95 L1045 290 Z"/>
+  </g>
+
+  <!-- Torchlight Auras -->
+  <circle cx="102" cy="108" r="56" fill="url(#torchGlow)"/>
+  <circle cx="998" cy="108" r="56" fill="url(#torchGlow)"/>
+
+  <!-- Battle Colosseum Floor & Glowing OOP Magic Circle -->
+  <ellipse cx="550" cy="348" rx="540" ry="118" fill="url(#arenaFloor)" stroke="#e8b84b" stroke-opacity="0.42" stroke-width="2.5"/>
+  <ellipse cx="550" cy="348" rx="340" ry="66" fill="none" stroke="#2dd4bf" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="10 8"/>
+  <ellipse cx="550" cy="348" rx="170" ry="34" fill="none" stroke="#e8b84b" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Floating Embers -->
+  <g fill="#f6c453" opacity="0.8">
+    <circle cx="170" cy="180" r="2.2"/><circle cx="340" cy="120" r="1.8"/><circle cx="760" cy="130" r="2.2"/>
+    <circle cx="910" cy="190" r="2"/><circle cx="520" cy="210" r="1.6"/><circle cx="620" cy="175" r="2"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="gPol" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0d0a1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#gPol)"/>
+  <!-- Dual Form Mask (Warrior Gold Left / Mage Cobalt Right) -->
+  <path d="M60 18 C34 18 22 36 24 62 C26 86 42 100 60 104 Z" fill="#b4751a" stroke="#fef08a" stroke-width="2.6"/>
+  <path d="M60 18 C86 18 98 36 96 62 C94 86 78 100 60 104 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.6"/>
+  <!-- Glowing Eyes -->
+  <polygon points="34,54 52,58 48,66 36,63" fill="#fef08a"/>
+  <polygon points="86,54 68,58 72,66 84,63" fill="#38bdf8"/>
+  <!-- @Override Gem -->
+  <polygon points="60,26 68,40 60,52 52,40" fill="#a78bfa" stroke="#fff" stroke-width="1.6"/>
+</svg>

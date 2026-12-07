@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" role="img" aria-label="Ilustrasi Healer Tabib Cahaya DapatPulih">
+  <defs>
+    <radialGradient id="bgHeal" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#271c45"/>
+      <stop offset="52%" stop-color="#13162b"/>
+      <stop offset="100%" stop-color="#070914"/>
+    </radialGradient>
+    <linearGradient id="healRobe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="55%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="healGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#e5a93b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <filter id="glowHoly" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="400" height="320" fill="url(#bgHeal)"/>
+
+  <!-- Sacred Halo Mandala -->
+  <g stroke="#fde08d" fill="none" opacity="0.32">
+    <circle cx="200" cy="118" r="84" stroke-width="2" stroke-dasharray="6 6"/>
+    <circle cx="200" cy="118" r="64" stroke-width="1.2"/>
+  </g>
+
+  <!-- Healing Lotus Staff -->
+  <g transform="translate(88, 32)">
+    <rect x="16" y="70" width="7" height="220" rx="3" fill="#e5a93b"/>
+    <circle cx="20" cy="48" r="30" fill="#34d399" opacity="0.25" filter="url(#glowHoly)"/>
+    <path d="M20 14 C34 32 34 60 20 72 C6 60 6 32 20 14 Z" fill="#6ee7b7" stroke="#fef08a" stroke-width="2"/>
+    <path d="M20 28 L20 58 M6 43 L34 43" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- White-Gold Cleric Robes -->
+  <path d="M132 178 C100 218 82 268 74 320 L326 320 C316 266 296 216 268 178 Z" fill="url(#healRobe)" stroke="url(#healGold)" stroke-width="2"/>
+  <path d="M168 176 L200 216 L232 176 L246 320 L154 320 Z" fill="#1e1b4b" stroke="url(#healGold)" stroke-width="2.2"/>
+  <!-- Healing Cross Jewel -->
+  <circle cx="200" cy="240" r="18" fill="#10b981" opacity="0.28" filter="url(#glowHoly)"/>
+  <path d="M200 226 L200 254 M186 240 L214 240" stroke="#6ee7b7" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Head & Serene Crown -->
+  <path d="M166 106 C162 68 178 48 200 48 C222 48 238 68 234 106 L230 140 C224 156 212 164 200 166 C188 164 176 156 170 140 Z" fill="#ecc4a1"/>
+  <path d="M164 104 C164 62 180 44 200 44 C220 44 236 62 236 104 C224 80 176 80 164 104 Z" fill="#1e293b"/>
+  <!-- Kind Glowing Eyes -->
+  <circle cx="187" cy="112" r="3" fill="#10b981"/>
+  <circle cx="213" cy="112" r="3" fill="#10b981"/>
+  <path d="M192 140 Q200 146 208 140" fill="none" stroke="#9d6447" stroke-width="2" stroke-linecap="round"/>
+  <!-- Golden Lotus Tiara -->
+  <path d="M170 86 L186 64 L200 50 L214 64 L230 86 L200 76 Z" fill="url(#healGold)"/>
+
+  <!-- Floating Emerald Healing Orbs -->
+  <g fill="#6ee7b7" filter="url(#glowHoly)">
+    <circle cx="310" cy="184" r="14" opacity="0.85"/>
+    <circle cx="338" cy="144" r="7" opacity="0.75"/>
+    <circle cx="290" cy="128" r="5" opacity="0.7"/>
+  </g>
+</svg>

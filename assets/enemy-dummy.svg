@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" role="img" aria-label="Goblin Hacker & Boneka Latihan">
+  <defs>
+    <radialGradient id="bgGob" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3a1632"/>
+      <stop offset="100%" stop-color="#0b0816"/>
+    </radialGradient>
+    <filter id="glowGob" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="280" fill="url(#bgGob)"/>
+  <!-- Floating Bug Sparks -->
+  <circle cx="64" cy="72" r="4" fill="#f43f5e" filter="url(#glowGob)"/>
+  <circle cx="256" cy="84" r="3.5" fill="#a78bfa" filter="url(#glowGob)"/>
+  <!-- Goblin Cloak -->
+  <path d="M90 176 L160 144 L230 176 L252 280 L68 280 Z" fill="#1e1533" stroke="#f43f5e" stroke-width="2"/>
+  <path d="M132 168 L160 206 L188 168" fill="none" stroke="#e8b84b" stroke-width="2.5"/>
+  <!-- Pointy Ears -->
+  <polygon points="104,108 58,92 98,134" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+  <polygon points="216,108 262,92 222,134" fill="#4ade80" stroke="#166534" stroke-width="2"/>
+  <!-- Goblin Head -->
+  <ellipse cx="160" cy="116" rx="54" ry="46" fill="#4ade80" stroke="#14532d" stroke-width="2.4"/>
+  <!-- Hood / Cap -->
+  <path d="M104 104 Q160 44 216 104 Q160 88 104 104 Z" fill="#311033" stroke="#f43f5e" stroke-width="2"/>
+  <!-- Mischievous Glowing Eyes -->
+  <polygon points="128,110 150,118 144,128 130,122" fill="#f43f5e" filter="url(#glowGob)"/>
+  <polygon points="192,110 170,118 176,128 190,122" fill="#f43f5e" filter="url(#glowGob)"/>
+  <!-- Grin -->
+  <path d="M138 140 Q160 154 182 140" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>
+  <!-- Glitch Staff -->
+  <rect x="242" y="130" width="9" height="140" rx="4" fill="#334155"/>
+  <circle cx="246" cy="120" r="18" fill="#f43f5e" opacity="0.85" filter="url(#glowGob)"/>
+  <text x="246" y="125" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#fff">BUG</text>
+</svg>

@@ -1,15 +1,22 @@
-# OOP RPG Workbench — Media Pembelajaran Interaktif PPLG Kelas X
+# Legend of OOP: Nusantara Realm — Media Pembelajaran Game RPG
 
-Media pembelajaran interaktif berbasis web (HTML5, CSS3, ES6 JavaScript) berdasarkan **Modul Ajar Kurikulum Merdeka**: *Pengenalan dan Penerapan Konsep Pemrograman Berorientasi Objek (Proyek Sistem Karakter Gim RPG)*.
+Media pembelajaran interaktif bertema **Fantasy RPG** berdasarkan **Modul Ajar Kurikulum Merdeka**: *Pengenalan dan Penerapan Konsep Pemrograman Berorientasi Objek (Proyek Sistem Karakter Gim RPG)*.
 
-- **Satuan Pendidikan:** SMK Negeri 2 Surakarta — Program Keahlian PPLG
-- **Fase / Kelas:** Fase E / Kelas X (Semester Genap 2026/2027)
-- **Model Pembelajaran:** Project-Based Learning (PjBL) — 4 JP (180 Menit)
+- **Satuan Pendidikan:** SMK Negeri 2 Surakarta — Kelas X PPLG (Fase E)
+- **Alokasi Waktu:** 4 JP (180 Menit) • Project-Based Learning (PjBL)
 - **Penyusun Modul:** Varrel Ferryanto (NIM K3524069)
 - **Dosen Pembimbing:** Dr. Aris Budianto, S.T., M.Eng.
 
 ## Fitur Utama
-- **Mode Siswa & Mode Guru:** Mode Guru menampilkan panduan pengajaran per fase, kunci jawaban resmi (Lampiran B.1 & B.3), tombol contoh LKPD/Remedial, dan Refleksi Pendidik.
-- **Mode Presentasi Proyektor (`P`) & Timer 4 JP (180 Menit):** Siap tayang di proyektor/Smart TV laboratorium.
-- **8 Modul Interaktif:** Beranda & Pemantik + Diagnostik Awal, Konsep Dasar OOP + Blueprint Factory, Diagram UML Interaktif + 4 Pilar + Penguji Access Modifier, **Arena Simulator RPG OOP (Arjuna vs Srikandi)** dengan pelacak baris kode Java real-time, LKPD Proyek Mini + Kalkulator Rubrik KKTP, Asesmen Sumatif + Refleksi, Program Pengayaan + Lab Compiler Remedial (`Kendaraan.java` & `Motor.java`), dan Glosarium OOP.
-- **Zero-Build & Offline-Ready:** Dapat dibuka langsung via klik ganda `index.html` maupun di-deploy ke *static hosting* mana pun tanpa proses *build*.
+- **Portal Login Siswa & Guru:**
+  - **Siswa (Petualang):** Login dengan Nama, Kelas, Kelompok, pilih 1 dari 4 Avatar Hero (*Arjuna, Srikandi, Bima Archer, Sadewa Healer*), dan gaya belajar. Progres Level, XP, 4 Relik OOP, & skor tersimpan otomatis.
+  - **Guru (Grandmaster):** Login khusus pendidik (demo: `guru` / `smkn2pplg`) untuk memantau rekap akun & status KKTP siswa, mengaktifkan Timer 4 JP & Mode Proyektor, Kalkulator Rubrik, Kunci Jawaban resmi, serta Demo Arena Siswa.
+- **Peta Kerajaan Fantasi & 5 Quest Game Interaktif:**
+  1. **Quest 1 — Gerbang Pelatihan:** 3 Rahasia Pemantik + Latihan serang *Goblin Bug* (Diagnostik B.1).
+  2. **Quest 2 — Bengkel Cetak Biru:** Mini-game menempa Object (`new`) + mini-game Perisai *Access Modifier*.
+  3. **Quest 3 — Koloseum RPG:** Duel Arjuna vs Srikandi dengan proyektil animasi, efek suara Web Audio SFX, uji Hacker `p1.hp = -999`, uji `p2.setHp(-50)`, dan laci kode Java 4 file.
+  4. **Boss Quest 4 — Kastil Raja Bug Malakor:** Evaluasi Sumatif Individu (Lampiran B.3) versi *Boss Battle* 5 fase berhadiah Rank & rute otomatis Pengayaan/Remedial.
+  5. **Quest 5 — Menara Grimoire:** Checklist LKPD (Langkah 1–6), Bengkel Remedial `Kendaraan` & `Motor`, Menara Pengayaan, & Kitab Glosarium 14 istilah OOP.
+
+## Deploy
+Siap deploy langsung ke **GitHub Pages** (`https://arrel99.github.io/OOP-RPG/`), **Vercel** (`vercel.json`), atau **Netlify** (`netlify.toml`).

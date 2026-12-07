@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="gEnc" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0d0a1a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="50%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0b2830"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#gEnc)"/>
+  <path d="M60 12 L100 28 L94 70 C90 90 74 102 60 108 C46 102 30 90 26 70 L20 28 Z" fill="url(#shBody)" stroke="#fde08d" stroke-width="3.5"/>
+  <path d="M60 22 L88 34 L84 68 C81 82 70 92 60 97 C50 92 39 82 36 68 L32 34 Z" fill="#0d1b2a" stroke="#2dd4bf" stroke-width="1.6"/>
+  <!-- Padlock Private Symbol -->
+  <path d="M49 54 V46 C49 39 71 39 71 46 V54" fill="none" stroke="#fde08d" stroke-width="4" stroke-linecap="round"/>
+  <rect x="44" y="54" width="32" height="24" rx="5" fill="#e8b84b"/>
+  <circle cx="60" cy="64" r="3.5" fill="#0d1b2a"/>
+  <rect x="58.5" y="66" width="3" height="7" rx="1" fill="#0d1b2a"/>
+</svg>

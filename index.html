@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legend of OOP: Nusantara Realm — Media Pembelajaran Game RPG | SMK Negeri 2 Surakarta</title>
-  <meta name="description" content="Media pembelajaran game fantasi interaktif Pemrograman Berorientasi Objek (OOP) Java — Proyek Sistem Karakter Gim RPG untuk Kelas X PPLG SMK Negeri 2 Surakarta, lengkap dengan Portal Login Siswa & Guru." />
+  <title>Legend of OOP — Game Pembelajaran PPLG | SMK Negeri 2 Surakarta</title>
+  <meta name="description" content="Game pembelajaran interaktif Pemrograman Berorientasi Objek (Java RPG) untuk Kelas X PPLG SMK Negeri 2 Surakarta." />
   <meta name="author" content="Varrel Ferryanto (NIM K3524069) — SMK Negeri 2 Surakarta" />
   <meta name="theme-color" content="#080612" />
-  <meta property="og:title" content="Legend of OOP: Nusantara Realm — Game Pembelajaran OOP Kelas X PPLG" />
-  <meta property="og:description" content="Petualangan RPG Fantasi belajar Class, Object, Enkapsulasi, Pewarisan, Polimorfisme, & Abstraksi Java lengkap dengan Login Siswa & Guru." />
+  <meta property="og:title" content="Legend of OOP — Game Pembelajaran PPLG Kelas X" />
+  <meta property="og:description" content="Belajar OOP Java lewat petualangan RPG Arjuna vs Srikandi." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,124 +17,98 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Floating Ambient Magic Embers -->
   <div class="magic-particles" id="magic-particles" aria-hidden="true"></div>
 
-  <!-- ======================================================================
-       SCREEN 1: GERBANG LOGIN FANTASI (PORTAL SISWA & PORTAL GURU)
-       ====================================================================== -->
+  <!-- ================= SCREEN 1: LOGIN ================= -->
   <section id="screen-login" class="screen active">
     <div class="login-shell">
       <div class="login-portal">
         <div class="portal-header">
-          <div class="portal-crest">✦ SMK NEGERI 2 SURAKARTA • PPLG FASE E (KELAS X) ✦</div>
+          <div class="portal-crest">SMK NEGERI 2 SURAKARTA • PPLG KELAS X</div>
           <h1 class="portal-title">LEGEND OF OOP</h1>
-          <p class="portal-sub">Nusantara Realm — Petualangan Interaktif Pemrograman Berorientasi Objek (Java RPG)</p>
+          <p class="portal-sub">Game Belajar Pemrograman Berorientasi Objek (Java RPG)</p>
         </div>
 
-        <!-- Portal Switcher: Siswa vs Guru -->
         <div class="portal-role-tabs" role="tablist">
           <button class="portal-role-btn active" id="tab-login-siswa" data-portal="siswa">
-            <span>⚔️</span> Login Siswa (Petualang)
+            <span>⚔️</span> Siswa
           </button>
           <button class="portal-role-btn" id="tab-login-guru" data-portal="guru">
-            <span>👑</span> Login Guru (Grandmaster)
+            <span>👑</span> Guru
           </button>
         </div>
 
         <!-- FORM LOGIN SISWA -->
         <form id="form-login-siswa" class="stack">
-          <div class="login-grid-2">
+          <div class="login-grid-3">
             <div>
-              <label class="rpg-label" for="login-nama">Nama Petualang (Siswa)</label>
+              <label class="rpg-label" for="login-nama">Nama</label>
               <input id="login-nama" class="rpg-input" type="text" required placeholder="Contoh: Raka Pratama" />
             </div>
             <div>
-              <label class="rpg-label" for="login-kelas">Kelas &amp; Kelompok</label>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <select id="login-kelas" class="rpg-select">
-                  <option value="X PPLG 1">X PPLG 1</option>
-                  <option value="X PPLG 2">X PPLG 2</option>
-                  <option value="X PPLG 3">X PPLG 3</option>
-                </select>
-                <select id="login-kelompok" class="rpg-select">
-                  <option value="Kelompok 1">Kelompok 1</option>
-                  <option value="Kelompok 2">Kelompok 2</option>
-                  <option value="Kelompok 3">Kelompok 3</option>
-                  <option value="Kelompok 4">Kelompok 4</option>
-                  <option value="Kelompok 5">Kelompok 5</option>
-                  <option value="Kelompok 6">Kelompok 6</option>
-                  <option value="Kelompok 7">Kelompok 7</option>
-                  <option value="Kelompok 8">Kelompok 8</option>
-                  <option value="Kelompok 9">Kelompok 9</option>
-                </select>
-              </div>
+              <label class="rpg-label" for="login-kelas">Kelas</label>
+              <input id="login-kelas" class="rpg-input" type="text" required placeholder="Contoh: X PPLG 1" />
+            </div>
+            <div>
+              <label class="rpg-label" for="login-kelompok">Kelompok</label>
+              <input id="login-kelompok" class="rpg-input" type="text" required placeholder="Contoh: Kelompok 2" />
             </div>
           </div>
 
           <div>
-            <label class="rpg-label">Pilih Avatar Pahlawanmu (Class RPG)</label>
+            <label class="rpg-label">Pilih Hero</label>
             <div id="avatar-picker-grid" class="avatar-picker-grid"></div>
           </div>
 
           <div class="login-grid-2" style="align-items: end;">
             <div>
-              <label class="rpg-label" for="login-style">Gaya Belajar Favorit</label>
+              <label class="rpg-label" for="login-style">Gaya Belajar</label>
               <select id="login-style" class="rpg-select">
-                <option value="Visual">👁️ Visual (Suka peta, ilustrasi &amp; animasi)</option>
-                <option value="Auditori">🎧 Auditori (Suka diskusi &amp; cerita)</option>
-                <option value="Kinestetik">⌨️ Kinestetik (Suka langsung klik &amp; praktik kode)</option>
+                <option value="Visual">👁️ Visual</option>
+                <option value="Auditori">🎧 Auditori</option>
+                <option value="Kinestetik">⌨️ Kinestetik</option>
               </select>
             </div>
-            <button type="submit" class="rpg-btn rpg-btn-gold" style="width: 100%; padding: 13px 18px; font-size: 0.96rem;">
-              ⚔️ Masuk Gerbang Kerajaan →
+            <button type="submit" class="rpg-btn rpg-btn-gold" style="width: 100%; padding: 11px 16px;">
+              ⚔️ Masuk Game →
             </button>
           </div>
         </form>
 
         <!-- FORM LOGIN GURU -->
         <form id="form-login-guru" class="stack" style="display: none;">
-          <div style="display: flex; gap: 16px; align-items: center;" class="fantasy-subcard">
-            <img src="assets/npc-mentor.svg" alt="Grandmaster Guru" style="width: 72px; height: 72px; border-radius: 12px; border: 1.5px solid var(--gold-main);" />
+          <div class="fantasy-subcard" style="display: flex; gap: 12px; align-items: center;">
+            <img src="assets/npc-mentor.svg" alt="Guru" style="width: 56px; height: 56px; border-radius: 10px; border: 1.5px solid var(--gold-main); flex-shrink: 0;" />
             <div>
-              <strong style="color: var(--gold-light); font-family: var(--font-fantasy); font-size: 1rem;">Portal Grandmaster (Pendidik)</strong>
-              <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 3px;">
-                Akses rekap progres &amp; skor KKTP siswa, Timer 4 JP (180 menit), Mode Presentasi Proyektor, Kunci Jawaban resmi, serta Kalkulator Rubrik.
-              </p>
+              <strong style="color: var(--gold-light); font-family: var(--font-fantasy); font-size: 0.95rem;">Portal Guru</strong>
+              <p style="font-size: 0.8rem; color: var(--text-body); margin-top: 2px;">Rekap nilai siswa, timer 4 JP, rubrik, &amp; kunci jawaban.</p>
             </div>
           </div>
 
           <div class="login-grid-2">
             <div>
-              <label class="rpg-label" for="guru-user">Username Guru</label>
+              <label class="rpg-label" for="guru-user">Username</label>
               <input id="guru-user" class="rpg-input" type="text" placeholder="guru" autocomplete="username" />
             </div>
             <div>
-              <label class="rpg-label" for="guru-pass">Kata Sandi / PIN</label>
+              <label class="rpg-label" for="guru-pass">Password</label>
               <input id="guru-pass" class="rpg-input" type="password" placeholder="smkn2pplg" autocomplete="current-password" />
             </div>
           </div>
 
-          <div id="guru-login-error" style="display: none; color: #fda4af; font-size: 0.83rem; font-weight: 600;"></div>
+          <div id="guru-login-error" style="display: none; color: #fda4af; font-size: 0.82rem; font-weight: 600;"></div>
 
           <div class="flex-wrap" style="justify-content: space-between;">
-            <button type="button" id="btn-fill-guru-demo" class="rpg-btn rpg-btn-sm">
-              ✨ Isi Demo (guru / smkn2pplg)
-            </button>
-            <button type="submit" class="rpg-btn rpg-btn-gold" style="min-width: 220px;">
-              👑 Masuk Ruang Grandmaster →
-            </button>
+            <button type="button" id="btn-fill-guru-demo" class="rpg-btn rpg-btn-sm">Isi Akun Demo</button>
+            <button type="submit" class="rpg-btn rpg-btn-gold">👑 Masuk →</button>
           </div>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- ======================================================================
-       SCREEN 2: GAME PETUALANGAN SISWA (HUD + PETA KERAJAAN + 5 QUEST)
-       ====================================================================== -->
+  <!-- ================= SCREEN 2: GAME SISWA ================= -->
   <section id="screen-student" class="screen">
-    <!-- Top RPG HUD -->
     <header id="student-hud-bar" class="hud-bar">
       <div class="hud-hero-profile">
         <div class="hud-avatar-frame">
@@ -143,10 +117,10 @@
         </div>
         <div class="hud-xp-wrap">
           <div class="hud-hero-name">
-            <span id="hud-name">Petualang</span>
-            <span id="hud-class-badge" class="gem-badge gem-teal" style="padding: 1px 8px; font-size: 0.66rem;">X PPLG 1</span>
+            <span id="hud-name">Pemain</span>
+            <span id="hud-class-badge" class="gem-badge gem-teal" style="padding: 1px 7px; font-size: 0.65rem;">X PPLG</span>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.69rem; color: var(--text-muted); margin-top: 1px;">
             <span id="hud-xp-text">0 XP</span>
             <span id="hud-quest-count">0/5 Quest</span>
           </div>
@@ -154,150 +128,138 @@
         </div>
       </div>
 
-      <!-- 4 Collectible OOP Relics -->
-      <div class="hud-relics" title="4 Relik Pilar OOP yang dapat dikumpulkan">
-        <span style="font-size: 0.7rem; font-weight: 700; color: var(--gold-light); margin-right: 4px;">RELIK OOP:</span>
-        <div id="hud-relic-slots" style="display: flex; gap: 6px;"></div>
+      <div class="hud-relics" title="4 Relik OOP">
+        <span class="hud-relic-lbl">RELIK</span>
+        <div id="hud-relic-slots" style="display: flex; gap: 5px;"></div>
       </div>
 
       <div class="hud-actions">
-        <button id="btn-back-teacher" class="rpg-btn rpg-btn-gold rpg-btn-sm" style="display: none;">👑 Ruang Guru</button>
-        <button id="btn-open-tutorial" class="rpg-btn rpg-btn-sm" title="Putar Ulang Tutorial Interaktif">❓ Tutorial</button>
-        <button id="btn-bgm-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Aktifkan/Matikan Musik Latar Fantasi">🎵 BGM</button>
-        <button id="btn-sfx-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Aktifkan/Matikan Efek Suara">🔊 SFX</button>
-        <button id="btn-logout-student" class="rpg-btn rpg-btn-sm" title="Keluar / Ganti Akun">🚪 Keluar</button>
+        <button id="btn-back-teacher" class="rpg-btn rpg-btn-gold rpg-btn-sm" style="display: none;">👑 Guru</button>
+        <button id="btn-open-tutorial" class="rpg-btn rpg-btn-sm" title="Tutorial">❓</button>
+        <button id="btn-bgm-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Musik BGM">🎵 BGM</button>
+        <button id="btn-sfx-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Efek Suara">🔊 SFX</button>
+        <button id="btn-logout-student" class="rpg-btn rpg-btn-sm" title="Keluar">🚪</button>
       </div>
     </header>
 
     <main class="game-container">
 
-      <!-- ============ VIEW HUB: PETA KERAJAAN OOP ============ -->
+      <!-- HUB: PETA KERAJAAN -->
       <div id="view-map" class="quest-stage-view active">
-        <!-- Illustrated Interactive Fantasy Map -->
         <div id="map-stage-box" class="map-stage">
-          <img src="assets/bg-kingdom-map.svg" alt="Peta Kerajaan Legend of OOP" class="map-bg-img" />
+          <img src="assets/bg-kingdom-map.svg" alt="Peta Kerajaan OOP" class="map-bg-img" />
           <div class="map-title-banner">
-            <h1>🗺️ Peta Kerajaan OOP Nusantara</h1>
-            <p>Klik salah satu pulau quest untuk memulai petualangan &amp; kumpulkan 4 Relik Pilar OOP!</p>
+            <h1>🗺️ Peta Nusantara OOP</h1>
+            <p>Pilih pulau quest untuk mulai.</p>
           </div>
           <div id="map-pins-layer"></div>
         </div>
 
-        <!-- 5 Quick Quest Cards (Also serves mobile/tablet seamlessly) -->
         <div id="quest-quick-grid" class="quest-quick-grid"></div>
 
-        <!-- Grandmaster Mentor Hint Bar -->
         <div class="mentor-bar">
-          <img src="assets/npc-mentor.svg" alt="Grandmaster Mentor" class="mentor-portrait" />
-          <div style="flex: 1;">
-            <div class="flex-wrap" style="margin-bottom: 4px;">
-              <strong style="font-family: var(--font-fantasy); color: var(--gold-light);">Grandmaster Sage OOP</strong>
-              <span id="mentor-style-chip" class="gem-badge gem-violet">Gaya Belajar</span>
+          <img src="assets/npc-mentor.svg" alt="Mentor" class="mentor-portrait" />
+          <div style="flex: 1; min-width: 0;">
+            <div class="flex-wrap" style="margin-bottom: 3px; gap: 6px;">
+              <strong style="font-family: var(--font-fantasy); color: var(--gold-light); font-size: 0.92rem;">Sage OOP</strong>
+              <span id="mentor-style-chip" class="gem-badge gem-violet" style="padding: 1px 8px; font-size: 0.68rem;">Visual</span>
             </div>
-            <p id="mentor-dialogue" style="font-size: 0.88rem; color: var(--text-body);">
-              Selamat datang di Nusantara Realm! Mulai dari <strong>Quest 1: Gerbang Pelatihan</strong> untuk mengasah dasar Java-mu, lalu tempa hero pertamamu di Bengkel Cetak Biru!
-            </p>
+            <p id="mentor-dialogue" style="font-size: 0.84rem; color: var(--text-body);"></p>
           </div>
-          <button id="btn-mentor-next-quest" class="rpg-btn rpg-btn-gold">▶ Lanjut Quest Berikutnya</button>
+          <button id="btn-mentor-next-quest" class="rpg-btn rpg-btn-gold rpg-btn-sm">▶ Mulai</button>
         </div>
       </div>
 
-      <!-- ============ QUEST 1: GERBANG PELATIHAN (PEMANTIK & DIAGNOSTIK B.1) ============ -->
+      <!-- QUEST 1: GERBANG PELATIHAN -->
       <div id="view-q1" class="quest-stage-view">
         <div class="stage-topbar">
-          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta Kerajaan</button>
-          <span class="gem-badge gem-teal">🗡️ QUEST 1 • GERBANG PELATIHAN (+100 XP &amp; Mahkota Pewarisan)</span>
+          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta</button>
+          <span class="gem-badge gem-teal">🗡️ QUEST 1 • PELATIHAN (+100 XP)</span>
         </div>
 
         <div class="stack">
-          <!-- 3 Kartu Pemantik Singkat -->
           <div class="fantasy-card">
-            <h2 style="color: var(--gold-light); font-size: 1.15rem; margin-bottom: 12px;">✨ 3 Rahasia Dunia OOP (Klik Kartu untuk Membuka)</h2>
+            <h2 style="color: var(--gold-light); font-size: 1.05rem; margin-bottom: 10px;">✨ 3 Pertanyaan Pemantik</h2>
             <div id="q1-pemantik-grid" class="grid-3"></div>
           </div>
 
-          <!-- Latihan Serang Goblin Bug (5 Soal Diagnostik B.1) -->
           <div class="fantasy-card">
-            <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 14px;">
+            <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 12px;">
               <div>
-                <h2 style="color: var(--teal-main); font-size: 1.18rem;">🎯 Tantangan Latihan: Kalahkan Goblin Bug!</h2>
-                <p style="font-size: 0.84rem; color: var(--text-body);">Jawab 5 pertanyaan prasyarat Java dengan tepat — setiap jawaban benar melukai Goblin Bug (-20 HP)!</p>
+                <h2 style="color: var(--teal-main); font-size: 1.08rem;">🎯 Kalahkan Goblin Bug</h2>
+                <p style="font-size: 0.82rem; color: var(--text-body);">5 soal dasar Java. Jawaban benar = -20 HP Goblin.</p>
               </div>
-              <span id="q1-progress-pill" class="gem-badge">Soal 1 / 5</span>
+              <span id="q1-progress-pill" class="gem-badge">1 / 5</span>
             </div>
 
-            <div class="grid-2" style="align-items: center;">
-              <!-- Goblin Visual Card -->
+            <div class="q1-battle-grid">
               <div id="q1-goblin-card" class="combatant-card boss-aura" style="text-align: center;">
                 <div class="combatant-art">
-                  <img src="assets/enemy-dummy.svg" alt="Goblin Bug Latihan" />
+                  <img src="assets/enemy-dummy.svg" alt="Goblin Bug" />
                 </div>
-                <strong style="font-family: var(--font-fantasy); font-size: 1.05rem; color: #fda4af;">Goblin Bug Prasyarat</strong>
-                <div class="bar-row" style="margin-top: 8px;"><span>HP Goblin</span><span id="q1-goblin-hp">100 / 100</span></div>
+                <strong style="font-family: var(--font-fantasy); font-size: 0.98rem; color: #fda4af;">Goblin Bug</strong>
+                <div class="bar-row" style="margin-top: 6px;"><span>HP</span><span id="q1-goblin-hp">100 / 100</span></div>
                 <div class="rpg-bar-track"><div id="q1-goblin-bar" class="rpg-bar-fill fill-boss" style="width: 100%;"></div></div>
-                <span id="q1-score-badge" class="gem-badge gem-emerald">Skor Benar: 0 / 5</span>
+                <span id="q1-score-badge" class="gem-badge gem-emerald">Benar: 0 / 5</span>
               </div>
 
-              <!-- Question Card -->
               <div id="q1-quiz-stage" class="fantasy-subcard"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ============ QUEST 2: BENGKEL CETAK BIRU (FORGE OBJECT + PERISAI ACCESS MODIFIER) ============ -->
+      <!-- QUEST 2: BENGKEL CETAK BIRU -->
       <div id="view-q2" class="quest-stage-view">
         <div class="stage-topbar">
-          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta Kerajaan</button>
-          <span class="gem-badge">🛡️ QUEST 2 • BENGKEL CETAK BIRU (+120 XP &amp; Perisai Enkapsulasi)</span>
+          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta</button>
+          <span class="gem-badge">🛡️ QUEST 2 • BENGKEL OOP (+120 XP)</span>
         </div>
 
         <div class="tab-pills" id="q2-tabs">
-          <button class="tab-pill active" data-q2="forge">🔨 1. Tempa Pahlawan (Class → Object)</button>
-          <button class="tab-pill" data-q2="shield">🛡️ 2. Penjaga Gerbang (Access Modifier)</button>
+          <button class="tab-pill active" data-q2="forge">🔨 Tempa Hero (new)</button>
+          <button class="tab-pill" data-q2="shield">🛡️ Access Modifier</button>
         </div>
 
-        <!-- Sub-game 1: Tempa Pahlawan -->
         <div id="q2-pane-forge" class="fantasy-card">
-          <div class="grid-2" style="align-items: start;">
-            <div class="fantasy-subcard stack" style="gap: 12px;">
+          <div class="forge-layout">
+            <div class="fantasy-subcard stack" style="gap: 10px;">
               <div>
-                <span class="gem-badge gem-teal">BLUEPRINT: public class Karakter</span>
-                <h2 style="color: var(--gold-light); font-size: 1.15rem; margin-top: 8px;">Tempa Object Baru dengan <code>new</code></h2>
-                <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 4px;">
-                  1 <strong>Class</strong> adalah cetakan, sedangkan setiap hero yang ditempa adalah <strong>Object</strong> nyata di memori! Coba masukkan <strong>HP negatif</strong> (misal <code>-50</code>) untuk melihat Perisai Enkapsulasi <code>setHp()</code> bekerja!
+                <span class="gem-badge gem-teal">class Karakter</span>
+                <p style="font-size: 0.8rem; color: var(--text-body); margin-top: 6px;">
+                  1 Class = cetakan, <code>new</code> = Object baru. Coba isi HP negatif!
                 </p>
               </div>
               <div>
-                <label class="rpg-label">Pilih Blueprint Subclass</label>
+                <label class="rpg-label">Class</label>
                 <select id="forge-role" class="rpg-select">
-                  <option value="warrior">Warrior (Pedang Baja + Armor)</option>
-                  <option value="mage">Mage (Bola Api + Mana)</option>
-                  <option value="archer">Archer (Panah Petir — Kreasi)</option>
-                  <option value="healer">Healer (DapatPulih — Interface)</option>
+                  <option value="warrior">Warrior</option>
+                  <option value="mage">Mage</option>
+                  <option value="archer">Archer</option>
+                  <option value="healer">Healer</option>
                 </select>
               </div>
               <div>
-                <label class="rpg-label">Nama Object Hero</label>
+                <label class="rpg-label">Nama</label>
                 <input id="forge-name" class="rpg-input" value="Gatotkaca" />
               </div>
               <div class="login-grid-2">
                 <div>
-                  <label class="rpg-label">HP Awal (coba negatif!)</label>
+                  <label class="rpg-label">HP</label>
                   <input id="forge-hp" type="number" class="rpg-input" value="110" />
                 </div>
                 <div>
-                  <label class="rpg-label">Attack Power</label>
+                  <label class="rpg-label">Attack</label>
                   <input id="forge-atk" type="number" class="rpg-input" value="16" />
                 </div>
               </div>
-              <button id="btn-forge-hero" class="rpg-btn rpg-btn-gold">🔨 Tempa Hero (new Object!)</button>
-              <div id="forge-feedback" style="font-size: 0.82rem; color: var(--teal-main); font-family: var(--font-mono);"></div>
+              <button id="btn-forge-hero" class="rpg-btn rpg-btn-gold">🔨 Tempa (new)</button>
+              <div id="forge-feedback" style="font-size: 0.78rem; color: var(--teal-main); font-family: var(--font-mono);"></div>
             </div>
 
             <div>
               <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 10px;">
-                <strong style="font-family: var(--font-fantasy); color: var(--gold-light);">Pasukan Object di Memori (<span id="forge-count">2</span>)</strong>
+                <strong style="font-family: var(--font-fantasy); color: var(--gold-light); font-size: 0.96rem;">Object di Memori (<span id="forge-count">2</span>)</strong>
                 <button id="btn-forge-clear" class="rpg-btn rpg-btn-sm">↺ Reset</button>
               </div>
               <div id="forge-party-grid" class="party-grid"></div>
@@ -305,30 +267,23 @@
           </div>
         </div>
 
-        <!-- Sub-game 2: Penjaga Gerbang Access Modifier -->
         <div id="q2-pane-shield" class="fantasy-card" style="display: none;">
-          <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 12px;">
-            <div>
-              <h2 style="color: var(--teal-main); font-size: 1.18rem;">🛡️ Penjaga Gerbang Hak Akses (Access Modifier)</h2>
-              <p style="font-size: 0.84rem; color: var(--text-body);">Pilih jenis perisai Java untuk melihat zona mana yang <strong>DIIZINKAN</strong> vs <strong>DIBLOKIR</strong> dari penyusup!</p>
+          <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 10px;">
+            <h2 style="color: var(--teal-main); font-size: 1.06rem;">🛡️ Uji Hak Akses (Access Modifier)</h2>
+            <div class="flex-wrap" id="shield-mod-btns">
+              <button class="rpg-btn rpg-btn-teal rpg-btn-sm" data-mod="private">🔒 private</button>
+              <button class="rpg-btn rpg-btn-sm" data-mod="default">📦 default</button>
+              <button class="rpg-btn rpg-btn-sm" data-mod="protected">🧬 protected</button>
+              <button class="rpg-btn rpg-btn-sm" data-mod="public">🌐 public</button>
             </div>
-            <img src="assets/relic-encapsulation.svg" alt="Perisai Enkapsulasi" style="width: 56px; height: 56px;" />
-          </div>
-
-          <div class="flex-wrap" id="shield-mod-btns" style="margin-bottom: 14px;">
-            <button class="rpg-btn rpg-btn-teal rpg-btn-sm" data-mod="private">🔒 private</button>
-            <button class="rpg-btn rpg-btn-sm" data-mod="default">📦 (default)</button>
-            <button class="rpg-btn rpg-btn-sm" data-mod="protected">🧬 protected</button>
-            <button class="rpg-btn rpg-btn-sm" data-mod="public">🌐 public</button>
           </div>
 
           <div id="shield-info-box" class="fantasy-subcard"></div>
           <div id="shield-zones-grid" class="shield-zones"></div>
 
-          <div class="fantasy-subcard" style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-            <div>
-              <strong style="color: var(--gold-light);">🎯 Misi Klaim Relik Perisai Enkapsulasi:</strong>
-              <p style="font-size: 0.82rem; color: var(--text-body);">Modifier mana yang WAJIB dipakai pada atribut <code>hp</code> agar Hacker dari luar kelas tidak bisa mengubahnya langsung?</p>
+          <div class="fantasy-subcard" style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="font-size: 0.84rem;">
+              <strong style="color: var(--gold-light);">Klaim Relik:</strong> Modifier apa yang mengunci atribut <code>hp</code> dari kode luar?
             </div>
             <div class="flex-wrap">
               <button class="rpg-btn rpg-btn-sm q2-quiz-btn" data-ans="public">public</button>
@@ -339,89 +294,78 @@
         </div>
       </div>
 
-      <!-- ============ QUEST 3: KOLOSEUM RPG (ARJUNA VS SRIKANDI) ============ -->
+      <!-- QUEST 3: KOLOSEUM RPG -->
       <div id="view-q3" class="quest-stage-view">
         <div class="stage-topbar">
-          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta Kerajaan</button>
+          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta</button>
           <div class="flex-wrap">
-            <span id="arena-round-pill" class="gem-badge">SIAP BERTARUNG</span>
-            <span class="gem-badge gem-mana">⚔️ QUEST 3 • KOLOSEUM POLIMORFISME</span>
+            <span id="arena-round-pill" class="gem-badge">SIAP</span>
+            <span class="gem-badge gem-mana">⚔️ QUEST 3 • KOLOSEUM</span>
           </div>
         </div>
 
         <div class="colosseum-stage">
           <div class="colosseum-inner">
-            <!-- Duel Fighters -->
             <div id="colosseum-duel-grid" class="duel-grid">
-              <!-- Arjuna -->
               <div id="col-p1" class="combatant-card">
                 <div class="combatant-art">
                   <img src="assets/arjuna-warrior.svg" alt="Arjuna Warrior" />
                 </div>
-                <div class="flex-wrap" style="justify-content: space-between;">
-                  <strong style="font-family: var(--font-fantasy); font-size: 1.1rem; color: var(--gold-light);">Arjuna</strong>
-                  <span class="gem-badge">Warrior • Armor 10</span>
+                <div class="flex-wrap" style="justify-content: space-between; gap: 6px;">
+                  <strong style="font-family: var(--font-fantasy); font-size: 1rem; color: var(--gold-light);">Arjuna</strong>
+                  <span class="gem-badge" style="font-size: 0.68rem;">Warrior • Armor 10</span>
                 </div>
-                <div class="bar-row" style="margin-top: 8px;"><span>private hp</span><span id="col-p1-hp" style="color: var(--emerald-main);">100 / 100</span></div>
+                <div class="bar-row" style="margin-top: 6px;"><span>hp</span><span id="col-p1-hp" style="color: var(--emerald-main);">100 / 100</span></div>
                 <div class="rpg-bar-track"><div id="col-p1-bar" class="rpg-bar-fill fill-hp" style="width: 100%;"></div></div>
-                <div id="col-p1-tag" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--teal-main);">Warrior • Pedang Baja (+5)</div>
+                <div id="col-p1-tag" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--teal-main);">Warrior • Pedang Baja (+5)</div>
               </div>
 
-              <!-- VS Crest -->
               <div class="vs-medallion">VS</div>
 
-              <!-- Srikandi -->
               <div id="col-p2" class="combatant-card mage-aura">
                 <div class="combatant-art">
                   <img src="assets/srikandi-mage.svg" alt="Srikandi Mage" />
                 </div>
-                <div class="flex-wrap" style="justify-content: space-between;">
-                  <strong style="font-family: var(--font-fantasy); font-size: 1.1rem; color: var(--mana-main);">Srikandi</strong>
-                  <span class="gem-badge gem-mana">Mage • Bola Api</span>
+                <div class="flex-wrap" style="justify-content: space-between; gap: 6px;">
+                  <strong style="font-family: var(--font-fantasy); font-size: 1rem; color: var(--mana-main);">Srikandi</strong>
+                  <span class="gem-badge gem-mana" style="font-size: 0.68rem;">Mage • Bola Api</span>
                 </div>
-                <div class="bar-row" style="margin-top: 8px;"><span>private hp</span><span id="col-p2-hp" style="color: var(--emerald-main);">80 / 80</span></div>
+                <div class="bar-row" style="margin-top: 6px;"><span>hp</span><span id="col-p2-hp" style="color: var(--emerald-main);">80 / 80</span></div>
                 <div class="rpg-bar-track"><div id="col-p2-bar" class="rpg-bar-fill fill-hp" style="width: 100%;"></div></div>
-                <div class="bar-row"><span>private mana</span><span id="col-p2-mana" style="color: var(--mana-main);">20 / 20</span></div>
+                <div class="bar-row"><span>mana</span><span id="col-p2-mana" style="color: var(--mana-main);">20 / 20</span></div>
                 <div class="rpg-bar-track"><div id="col-p2-mana-bar" class="rpg-bar-fill fill-mana" style="width: 100%;"></div></div>
-                <div id="col-p2-tag" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--mana-main);">Mage • Bola Api (+15)</div>
+                <div id="col-p2-tag" style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--mana-main);">Mage • Bola Api (+15)</div>
               </div>
             </div>
 
-            <!-- Live Narrator Banner -->
-            <div id="arena-narrator" class="battle-narrator">
-              ⚔️ Pilih jurus serangan, jalankan Auto Duel 3 Ronde, atau uji serangan Hacker pada atribut private!
-            </div>
+            <div id="arena-narrator" class="battle-narrator">Pilih aksi duel atau uji enkapsulasi di bawah.</div>
 
-            <!-- Game Action Command Deck -->
-            <div class="flex-wrap" style="margin-top: 14px; justify-content: center;">
-              <button id="btn-arena-auto" class="rpg-btn rpg-btn-gold">⚡ Auto Duel 3 Ronde (MainGame)</button>
-              <button id="btn-arena-p1" class="rpg-btn">⚔️ Arjuna Tebas (`p1.serang`)</button>
-              <button id="btn-arena-p2" class="rpg-btn rpg-btn-mana">🔥 Srikandi Bola Api (`p2.serang`)</button>
-              <button id="btn-arena-hack" class="rpg-btn rpg-btn-crimson">👾 Hacker: `p1.hp = -999`</button>
-              <button id="btn-arena-setter" class="rpg-btn rpg-btn-teal">🛡️ Uji `p2.setHp(-50)`</button>
+            <div class="arena-btn-grid">
+              <button id="btn-arena-auto" class="rpg-btn rpg-btn-gold rpg-btn-sm">⚡ Auto 3 Ronde</button>
+              <button id="btn-arena-p1" class="rpg-btn rpg-btn-sm">⚔️ p1.serang(p2)</button>
+              <button id="btn-arena-p2" class="rpg-btn rpg-btn-mana rpg-btn-sm">🔥 p2.serang(p1)</button>
+              <button id="btn-arena-hack" class="rpg-btn rpg-btn-crimson rpg-btn-sm">👾 p1.hp = -999</button>
+              <button id="btn-arena-setter" class="rpg-btn rpg-btn-teal rpg-btn-sm">🛡️ p2.setHp(-50)</button>
               <button id="btn-arena-reset" class="rpg-btn rpg-btn-sm">↺ Reset</button>
             </div>
 
-            <!-- Compact Console Output + Toggle Code Spellbook -->
-            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;">
-              <div class="fantasy-subcard" style="flex: 1; min-width: 260px; font-family: var(--font-mono); font-size: 0.76rem; padding: 10px 14px;">
-                <div style="color: var(--gold-light); margin-bottom: 4px; font-weight: 700;">📜 LOG KONSOL ARENA:</div>
+            <div class="arena-bottom-row">
+              <div class="fantasy-subcard" style="flex: 1; min-width: 240px; font-family: var(--font-mono); font-size: 0.74rem; padding: 9px 12px;">
                 <div id="arena-console-mini"></div>
               </div>
-              <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px;">
-                <button id="btn-toggle-spellbook" class="rpg-btn rpg-btn-sm">📖 Intip Mantra Kode Java (4 File)</button>
-                <div id="q3-mission-status" class="gem-badge gem-violet" style="justify-content: center;">Coba Duel &amp; Uji Hacker untuk Relik!</div>
+              <div style="display: flex; flex-direction: column; justify-content: center; gap: 6px;">
+                <button id="btn-toggle-spellbook" class="rpg-btn rpg-btn-sm">📖 Lihat Kode Java</button>
+                <div id="q3-mission-status" class="gem-badge gem-violet" style="justify-content: center; font-size: 0.7rem;">Coba Duel &amp; Uji Hacker</div>
               </div>
             </div>
 
-            <!-- Collapsible Java Code Spellbook -->
             <div id="arena-spellbook" class="code-scroll-drawer" style="display: none;">
               <div class="code-tabs-bar" id="arena-code-tabs">
                 <button class="code-tab-btn" data-file="Karakter.java">Karakter.java</button>
                 <button class="code-tab-btn" data-file="Warrior.java">Warrior.java</button>
                 <button class="code-tab-btn" data-file="Mage.java">Mage.java</button>
                 <button class="code-tab-btn active" data-file="MainGame.java">MainGame.java</button>
-                <button id="btn-copy-arena-code" class="rpg-btn rpg-btn-sm" style="margin-left: auto; padding: 4px 10px;">📋 Salin</button>
+                <button id="btn-copy-arena-code" class="rpg-btn rpg-btn-sm" style="margin-left: auto; padding: 4px 9px;">📋 Salin</button>
               </div>
               <div id="arena-code-lines" class="code-lines"></div>
             </div>
@@ -429,114 +373,103 @@
         </div>
       </div>
 
-      <!-- ============ QUEST 4: BOSS BATTLE MALAKOR (EVALUASI SUMATIF B.3) ============ -->
+      <!-- QUEST 4: BOSS BATTLE MALAKOR -->
       <div id="view-q4" class="quest-stage-view">
         <div class="stage-topbar">
-          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta Kerajaan</button>
-          <span class="gem-badge gem-crimson">👹 BOSS BATTLE • EVALUASI SUMATIF INDIVIDU (LAMPIRAN B.3)</span>
+          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta</button>
+          <span class="gem-badge gem-crimson">👹 BOSS • EVALUASI SUMATIF (B.3)</span>
         </div>
 
         <div class="colosseum-stage">
           <div class="colosseum-inner">
-            <div class="duel-grid" style="margin-bottom: 16px;">
-              <!-- Player Hero -->
+            <div class="duel-grid" style="margin-bottom: 12px;">
               <div id="boss-player-card" class="combatant-card">
                 <div class="combatant-art">
-                  <img id="boss-player-img" src="assets/arjuna-warrior.svg" alt="Hero Siswa" />
+                  <img id="boss-player-img" src="assets/arjuna-warrior.svg" alt="Hero" />
                 </div>
-                <strong id="boss-player-name" style="font-family: var(--font-fantasy); color: var(--gold-light);">Pahlawanmu</strong>
-                <div class="bar-row" style="margin-top: 6px;"><span>HP Hero</span><span id="boss-player-hp">100 / 100</span></div>
+                <strong id="boss-player-name" style="font-family: var(--font-fantasy); font-size: 0.96rem; color: var(--gold-light);">Hero</strong>
+                <div class="bar-row" style="margin-top: 5px;"><span>HP</span><span id="boss-player-hp">100 / 100</span></div>
                 <div class="rpg-bar-track"><div id="boss-player-bar" class="rpg-bar-fill fill-hp" style="width: 100%;"></div></div>
               </div>
 
-              <div class="vs-medallion" style="background: linear-gradient(145deg, #f43f5e, #881337); color: #fff;">BOSS</div>
+              <div class="vs-medallion" style="background: linear-gradient(145deg, #f43f5e, #881337); color: #fff;">VS</div>
 
-              <!-- Boss Malakor -->
               <div id="boss-enemy-card" class="combatant-card boss-aura">
                 <div class="combatant-art">
-                  <img src="assets/boss-malakor.svg" alt="Malakor Raja Bug" />
+                  <img src="assets/boss-malakor.svg" alt="Malakor" />
                 </div>
-                <strong style="font-family: var(--font-fantasy); color: #fda4af;">Malakor — Raja Bug</strong>
-                <div class="bar-row" style="margin-top: 6px;"><span>HP Boss</span><span id="boss-enemy-hp">100 / 100</span></div>
+                <strong style="font-family: var(--font-fantasy); font-size: 0.96rem; color: #fda4af;">Malakor (Boss Bug)</strong>
+                <div class="bar-row" style="margin-top: 5px;"><span>HP</span><span id="boss-enemy-hp">100 / 100</span></div>
                 <div class="rpg-bar-track"><div id="boss-enemy-bar" class="rpg-bar-fill fill-boss" style="width: 100%;"></div></div>
               </div>
             </div>
 
-            <!-- Dynamic Boss Phase Question / Victory Box -->
             <div id="boss-phase-box" class="fantasy-card"></div>
           </div>
         </div>
       </div>
 
-      <!-- ============ QUEST 5: MENARA GRIMOIRE (LKPD, REMEDIAL, PENGAYAAN & GLOSARIUM) ============ -->
+      <!-- QUEST 5: MENARA GRIMOIRE -->
       <div id="view-q5" class="quest-stage-view">
         <div class="stage-topbar">
-          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta Kerajaan</button>
-          <span class="gem-badge gem-violet">📜 QUEST 5 • MENARA GRIMOIRE &amp; PRAKTIKUM LAB</span>
+          <button class="rpg-btn rpg-btn-sm" data-view="map">← Peta</button>
+          <span class="gem-badge gem-violet">📜 QUEST 5 • LKPD &amp; GRIMOIRE</span>
         </div>
 
         <div class="tab-pills" id="q5-tabs">
-          <button class="tab-pill active" data-q5="lkpd">📋 Misi LKPD (Langkah 1–6)</button>
-          <button class="tab-pill" data-q5="remedial">🛠️ Bengkel Remedial (Motor)</button>
-          <button class="tab-pill" data-q5="pengayaan">🚀 Menara Pengayaan (≥ 86)</button>
-          <button class="tab-pill" data-q5="glosarium">📖 Kitab Glosarium (14 Istilah)</button>
+          <button class="tab-pill active" data-q5="lkpd">📋 LKPD (1–6)</button>
+          <button class="tab-pill" data-q5="remedial">🛠️ Remedial</button>
+          <button class="tab-pill" data-q5="pengayaan">🚀 Pengayaan</button>
+          <button class="tab-pill" data-q5="glosarium">📖 Glosarium</button>
         </div>
 
-        <!-- Tab 1: LKPD Quest Checklist & Refleksi -->
         <div id="q5-pane-lkpd" class="fantasy-card stack">
           <div class="flex-wrap" style="justify-content: space-between;">
-            <div>
-              <h2 style="color: var(--gold-light); font-size: 1.15rem;">📋 Buku Misi Praktikum IDE (Target 55 Menit)</h2>
-              <p style="font-size: 0.83rem; color: var(--text-body);">Centang setiap langkah saat kelompokmu berhasil menyelesaikannya di IDE tanpa garis merah!</p>
-            </div>
-            <span id="lkpd-done-pill" class="gem-badge gem-emerald">0 / 6 Selesai</span>
+            <h2 style="color: var(--gold-light); font-size: 1.05rem;">Checklist Praktikum IDE (55 Menit)</h2>
+            <span id="lkpd-done-pill" class="gem-badge gem-emerald">0 / 6</span>
           </div>
           <div id="q5-lkpd-list" class="grid-2"></div>
 
           <div class="fantasy-subcard">
-            <strong style="color: var(--teal-main); display: block; margin-bottom: 8px;">🪞 Refleksi Singkat Petualang</strong>
+            <strong style="color: var(--teal-main); font-size: 0.86rem; display: block; margin-bottom: 8px;">Refleksi Singkat</strong>
             <div class="login-grid-2">
-              <input id="student-ref-fav" class="rpg-input" placeholder="Bagian paling seru hari ini..." />
-              <input id="student-ref-ask" class="rpg-input" placeholder="Hal yang masih ingin ditanyakan..." />
+              <input id="student-ref-fav" class="rpg-input" placeholder="Bagian paling seru..." />
+              <input id="student-ref-ask" class="rpg-input" placeholder="Yang masih bingung..." />
             </div>
-            <div style="margin-top: 10px; text-align: right;">
-              <button id="btn-save-student-ref" class="rpg-btn rpg-btn-teal rpg-btn-sm">💾 Simpan Refleksi (+20 XP)</button>
+            <div style="margin-top: 8px; text-align: right;">
+              <button id="btn-save-student-ref" class="rpg-btn rpg-btn-teal rpg-btn-sm">💾 Simpan (+20 XP)</button>
             </div>
           </div>
         </div>
 
-        <!-- Tab 2: Bengkel Remedial (Skeleton Code Kendaraan & Motor) -->
         <div id="q5-pane-remedial" class="fantasy-card stack" style="display: none;">
           <div class="flex-wrap" style="justify-content: space-between;">
-            <div>
-              <h2 style="color: var(--teal-main); font-size: 1.15rem;">🛠️ Bengkel Remedial: Perbaiki Mantra <code>Kendaraan</code> &amp; <code>Motor</code></h2>
-              <p style="font-size: 0.83rem; color: var(--text-body);">Lengkapi 6 rune Java yang hilang agar motor kembali melaju tanpa bug!</p>
-            </div>
+            <h2 style="color: var(--teal-main); font-size: 1.05rem;">🛠️ Lengkapi 6 Bagian Rumpang (<code>Kendaraan</code> &amp; <code>Motor</code>)</h2>
             <button id="btn-rem-hint-toggle" class="rpg-btn rpg-btn-sm">💡 Petunjuk</button>
           </div>
 
-          <div id="rem-hint-banner" class="fantasy-subcard" style="display: none; border-color: var(--teal-main); font-size: 0.82rem; color: var(--teal-main);">
-            💡 Petunjuk 6 Rune: (1 &amp; 2) modifier enkapsulasi paling tertutup; (3) atribut nama merk; (4) parameter kecepatan <code>k</code>; (5) kata kunci pewarisan; (6) pemanggil constructor induk.
+          <div id="rem-hint-banner" class="fantasy-subcard" style="display: none; border-color: var(--teal-main); font-size: 0.8rem; color: var(--teal-main);">
+            (1 &amp; 2) modifier paling tertutup; (3) nama atribut merk; (4) parameter k; (5) kata kunci pewarisan; (6) panggil constructor induk.
           </div>
 
           <div class="code-scroll-drawer" style="margin-top: 0;">
-            <div class="code-lines" style="padding: 16px 18px; line-height: 2.05; white-space: pre; max-height: none;">
+            <div class="code-lines" style="padding: 14px 16px; line-height: 2; white-space: pre; max-height: none;">
 <span class="tok-kw">public class</span> <span class="tok-type">Kendaraan</span> {
-    <input id="rem-1" class="rune-blank" placeholder="___ (1)" /> <span class="tok-type">String</span> merk;        <span class="tok-com">// 1. Hak akses private</span>
-    <input id="rem-2" class="rune-blank" placeholder="___ (2)" /> <span class="tok-kw">int</span> kecepatan;
+    <input id="rem-1" class="rune-blank" placeholder="(1)" /> <span class="tok-type">String</span> merk;        <span class="tok-com">// 1. private</span>
+    <input id="rem-2" class="rune-blank" placeholder="(2)" /> <span class="tok-kw">int</span> kecepatan;
     <span class="tok-kw">public</span> <span class="tok-type">Kendaraan</span>(<span class="tok-type">String</span> merk, <span class="tok-kw">int</span> kecepatan) {
         <span class="tok-kw">this</span>.merk = merk; <span class="tok-fn">setKecepatan</span>(kecepatan);
     }
-    <span class="tok-kw">public</span> <span class="tok-type">String</span> <span class="tok-fn">getMerk</span>() { <span class="tok-kw">return</span> <input id="rem-3" class="rune-blank" style="width:74px;" placeholder="___ (3)" />; }
+    <span class="tok-kw">public</span> <span class="tok-type">String</span> <span class="tok-fn">getMerk</span>() { <span class="tok-kw">return</span> <input id="rem-3" class="rune-blank" style="width:72px;" placeholder="(3)" />; }
     <span class="tok-kw">public void</span> <span class="tok-fn">setKecepatan</span>(<span class="tok-kw">int</span> k) {
-        <span class="tok-kw">this</span>.kecepatan = (k &lt; <span class="tok-num">0</span>) ? <span class="tok-num">0</span> : <input id="rem-4" class="rune-blank" style="width:64px;" placeholder="___ (4)" />;
+        <span class="tok-kw">this</span>.kecepatan = (k &lt; <span class="tok-num">0</span>) ? <span class="tok-num">0</span> : <input id="rem-4" class="rune-blank" style="width:60px;" placeholder="(4)" />;
     }
     <span class="tok-kw">public void</span> <span class="tok-fn">klakson</span>() { <span class="tok-type">System</span>.out.<span class="tok-fn">println</span>(merk + <span class="tok-str">" membunyikan klakson."</span>); }
 }
 
-<span class="tok-kw">public class</span> <span class="tok-type">Motor</span> <input id="rem-5" class="rune-blank" placeholder="___ (5)" /> <span class="tok-type">Kendaraan</span> {  <span class="tok-com">// 3. Pewarisan</span>
+<span class="tok-kw">public class</span> <span class="tok-type">Motor</span> <input id="rem-5" class="rune-blank" placeholder="(5)" /> <span class="tok-type">Kendaraan</span> {  <span class="tok-com">// 3. pewarisan</span>
     <span class="tok-kw">public</span> <span class="tok-type">Motor</span>(<span class="tok-type">String</span> merk, <span class="tok-kw">int</span> kecepatan) {
-        <input id="rem-6" class="rune-blank" style="width:82px;" placeholder="___ (6)" />(merk, kecepatan);          <span class="tok-com">// 4. Constructor induk</span>
+        <input id="rem-6" class="rune-blank" style="width:78px;" placeholder="(6)" />(merk, kecepatan);          <span class="tok-com">// 4. constructor induk</span>
     }
     <span class="tok-ann">@Override</span>
     <span class="tok-kw">public void</span> <span class="tok-fn">klakson</span>() { <span class="tok-type">System</span>.out.<span class="tok-fn">println</span>(<span class="tok-fn">getMerk</span>() + <span class="tok-str">" berbunyi: Tin! Tin!"</span>); }
@@ -544,25 +477,23 @@
           </div>
 
           <div class="flex-wrap">
-            <button id="btn-rem-run" class="rpg-btn rpg-btn-gold">⚡ Compile &amp; Nyalakan Motor!</button>
+            <button id="btn-rem-run" class="rpg-btn rpg-btn-gold rpg-btn-sm">⚡ Compile &amp; Tes</button>
             <button id="btn-rem-clear" class="rpg-btn rpg-btn-sm">↺ Ulangi</button>
           </div>
-          <div id="rem-output" class="fantasy-subcard" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-body);">
-            Siap mengompilasi 6 rune...
+          <div id="rem-output" class="fantasy-subcard" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-body);">
+            Isi 6 kolom lalu klik Compile.
           </div>
         </div>
 
-        <!-- Tab 3: Menara Pengayaan -->
         <div id="q5-pane-pengayaan" class="fantasy-card stack" style="display: none;">
-          <h2 style="color: var(--gold-light); font-size: 1.15rem;">🚀 Menara Pengayaan — Tantangan Rank S (Nilai ≥ 86)</h2>
+          <h2 style="color: var(--gold-light); font-size: 1.05rem;">🚀 Tantangan Pengayaan (Nilai ≥ 86)</h2>
           <div id="q5-enrichment-list" class="stack"></div>
         </div>
 
-        <!-- Tab 4: Kitab Grimoire (Glosarium) -->
         <div id="q5-pane-glosarium" class="fantasy-card stack" style="display: none;">
           <div class="flex-wrap" style="justify-content: space-between;">
-            <h2 style="color: var(--gold-light); font-size: 1.15rem;">📖 Kitab Grimoire — 14 Istilah Resmi OOP</h2>
-            <input id="grimoire-search" class="rpg-input" style="max-width: 280px;" placeholder="🔎 Cari istilah (Override, Class...)" />
+            <h2 style="color: var(--gold-light); font-size: 1.05rem;">📖 Glosarium OOP (14 Istilah)</h2>
+            <input id="grimoire-search" class="rpg-input" style="max-width: 240px;" placeholder="🔎 Cari istilah..." />
           </div>
           <div id="grimoire-grid" class="grimoire-grid"></div>
         </div>
@@ -571,66 +502,58 @@
     </main>
   </section>
 
-  <!-- ======================================================================
-       SCREEN 3: RUANG GRANDMASTER (PORTAL GURU)
-       ====================================================================== -->
+  <!-- ================= SCREEN 3: PORTAL GURU ================= -->
   <section id="screen-teacher" class="screen">
     <header class="hud-bar">
       <div class="hud-hero-profile">
         <div class="hud-avatar-frame">
-          <img src="assets/npc-mentor.svg" alt="Grandmaster Guru" />
+          <img src="assets/npc-mentor.svg" alt="Guru" />
           <span class="hud-lvl-pill">GURU</span>
         </div>
         <div>
-          <div id="teacher-hud-name" class="hud-hero-name">Grandmaster Pengajar</div>
-          <div style="font-size: 0.74rem; color: var(--teal-main);">SMK Negeri 2 Surakarta • Ruang Kendali 4 JP (180 Menit)</div>
+          <div id="teacher-hud-name" class="hud-hero-name">Guru PPLG</div>
+          <div style="font-size: 0.72rem; color: var(--teal-main);">SMK Negeri 2 Surakarta • 4 JP (180 Menit)</div>
         </div>
       </div>
 
       <div class="hud-actions">
-        <button id="btn-guru-bgm" class="rpg-btn rpg-btn-sm audio-pill-on" title="Musik Latar Fantasi">🎵 BGM</button>
-        <button id="btn-guru-sfx" class="rpg-btn rpg-btn-sm audio-pill-on" title="Efek Suara">🔊 SFX</button>
+        <button id="btn-guru-bgm" class="rpg-btn rpg-btn-sm audio-pill-on">🎵 BGM</button>
+        <button id="btn-guru-sfx" class="rpg-btn rpg-btn-sm audio-pill-on">🔊 SFX</button>
         <button id="btn-guru-timer-toggle" class="rpg-btn rpg-btn-sm">⏱ <span id="guru-timer-val">20:00</span></button>
         <button id="btn-guru-projector" class="rpg-btn rpg-btn-sm">📽 Proyektor</button>
-        <button id="btn-guru-preview-game" class="rpg-btn rpg-btn-gold rpg-btn-sm">⚔️ Demo Arena Siswa</button>
-        <button id="btn-logout-guru" class="rpg-btn rpg-btn-sm">🚪 Keluar</button>
+        <button id="btn-guru-preview-game" class="rpg-btn rpg-btn-gold rpg-btn-sm">⚔️ Demo Arena</button>
+        <button id="btn-logout-guru" class="rpg-btn rpg-btn-sm">🚪</button>
       </div>
     </header>
 
     <main class="game-container stack">
-      <!-- Timer Panel for Teacher -->
       <div id="guru-timer-bar" class="fantasy-card" style="display: none;">
         <div class="flex-wrap" style="justify-content: space-between;">
           <div>
-            <strong style="font-family: var(--font-fantasy); color: var(--gold-light); font-size: 1.05rem;">⏱ Pengatur Waktu Sintak PjBL (4 JP = 180 Menit)</strong>
-            <p id="guru-timer-desc" style="font-size: 0.82rem; color: var(--text-body);">Pendahuluan: Login, Diagnostik &amp; Pemantik</p>
+            <strong style="font-family: var(--font-fantasy); color: var(--gold-light);">⏱ Timer PjBL (4 JP)</strong>
+            <p id="guru-timer-desc" style="font-size: 0.8rem; color: var(--text-body);">Pendahuluan (20m)</p>
           </div>
           <div class="flex-wrap">
-            <span id="guru-timer-big" style="font-family: var(--font-mono); font-size: 1.7rem; font-weight: 800; color: var(--gold-light); margin-right: 8px;">20:00</span>
+            <span id="guru-timer-big" style="font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--gold-light); margin-right: 6px;">20:00</span>
             <button id="btn-gt-start" class="rpg-btn rpg-btn-teal rpg-btn-sm">▶ Mulai</button>
             <button id="btn-gt-reset" class="rpg-btn rpg-btn-sm">↺ Reset</button>
           </div>
         </div>
-        <div id="guru-timer-phases" class="flex-wrap" style="margin-top: 12px;"></div>
+        <div id="guru-timer-phases" class="flex-wrap" style="margin-top: 10px;"></div>
       </div>
 
-      <!-- Teacher Tabs -->
       <div class="tab-pills" id="guru-tabs">
-        <button class="tab-pill active" data-gtab="roster">👥 Pantau Akun &amp; Skor Siswa</button>
-        <button class="tab-pill" data-gtab="rubrik">📊 Kalkulator Rubrik &amp; Kunci Jawaban</button>
-        <button class="tab-pill" data-gtab="presentasi">📽 Ringkasan Presentasi Kelas</button>
+        <button class="tab-pill active" data-gtab="roster">👥 Rekap Siswa</button>
+        <button class="tab-pill" data-gtab="rubrik">📊 Rubrik &amp; Kunci</button>
+        <button class="tab-pill" data-gtab="presentasi">📽 Ringkasan 4 JP</button>
       </div>
 
-      <!-- TAB 1: STUDENT ROSTER MONITOR -->
       <div id="gtab-roster" class="fantasy-card stack">
         <div class="flex-wrap" style="justify-content: space-between;">
-          <div>
-            <h2 style="color: var(--gold-light); font-size: 1.15rem;">👥 Rekap Petualang (Siswa Login di Perangkat Ini)</h2>
-            <p style="font-size: 0.82rem; color: var(--text-body);">Setiap siswa yang login &amp; menyelesaikan quest/Boss Battle otomatis tercatat di tabel ini lengkap dengan status KKTP.</p>
-          </div>
+          <h2 style="color: var(--gold-light); font-size: 1.05rem;">👥 Rekap Nilai &amp; KKTP Siswa</h2>
           <div class="flex-wrap">
-            <button id="btn-seed-students" class="rpg-btn rpg-btn-sm">✨ Tambah Simulasi 3 Siswa</button>
-            <button id="btn-print-rekap" class="rpg-btn rpg-btn-teal rpg-btn-sm">🖨️ Cetak Rekap</button>
+            <button id="btn-seed-students" class="rpg-btn rpg-btn-sm">+ Data Contoh</button>
+            <button id="btn-print-rekap" class="rpg-btn rpg-btn-teal rpg-btn-sm">🖨️ Cetak</button>
             <button id="btn-clear-roster" class="rpg-btn rpg-btn-crimson rpg-btn-sm">🗑️ Reset</button>
           </div>
         </div>
@@ -638,14 +561,14 @@
           <table class="fantasy-table">
             <thead>
               <tr>
-                <th>Nama Siswa</th>
+                <th>Nama</th>
                 <th>Kelas / Kel</th>
                 <th>Hero</th>
-                <th>Gaya Belajar</th>
-                <th>Level &amp; XP</th>
-                <th>Diagnostik</th>
-                <th>Sumatif (Boss)</th>
-                <th>Status KKTP</th>
+                <th>Gaya</th>
+                <th>Lv &amp; XP</th>
+                <th>Diag</th>
+                <th>Sumatif</th>
+                <th>KKTP</th>
               </tr>
             </thead>
             <tbody id="guru-roster-tbody"></tbody>
@@ -653,72 +576,70 @@
         </div>
       </div>
 
-      <!-- TAB 2: RUBRIC CALCULATOR & OFFICIAL ANSWER KEYS -->
       <div id="gtab-rubrik" class="stack" style="display: none;">
         <div class="fantasy-card stack">
-          <h2 style="color: var(--gold-light); font-size: 1.15rem;">📊 Kalkulator Nilai Akhir Pertemuan &amp; KKTP</h2>
-          <p style="font-size: 0.83rem; color: var(--text-body);">Rumus Resmi Modul: <strong>50% Proyek Mini &amp; Demo + 30% Evaluasi Sumatif + 20% Observasi Formatif</strong> (KKTP ≥ 75; Pengayaan ≥ 86).</p>
+          <div class="flex-wrap" style="justify-content: space-between;">
+            <h2 style="color: var(--gold-light); font-size: 1.05rem;">📊 Kalkulator Nilai Akhir (50% Proyek + 30% Sumatif + 20% Formatif)</h2>
+          </div>
           <div id="guru-rubric-sliders" class="grid-2"></div>
           <div class="fantasy-subcard flex-wrap" style="justify-content: space-between;">
             <div class="flex-wrap">
               <div>
                 <label class="rpg-label">Sumatif (30%)</label>
-                <input id="gr-sumatif" type="number" class="rpg-input" value="85" min="0" max="100" style="width: 90px;" />
+                <input id="gr-sumatif" type="number" class="rpg-input" value="85" min="0" max="100" style="width: 84px;" />
               </div>
               <div>
                 <label class="rpg-label">Formatif (20%)</label>
-                <input id="gr-formatif" type="number" class="rpg-input" value="85" min="0" max="100" style="width: 90px;" />
+                <input id="gr-formatif" type="number" class="rpg-input" value="85" min="0" max="100" style="width: 84px;" />
               </div>
             </div>
             <div style="text-align: right;">
               <small style="color: var(--text-muted); display: block;">NILAI AKHIR</small>
-              <strong id="gr-final-val" style="font-family: var(--font-fantasy); font-size: 2rem; color: var(--gold-light);">92.5</strong>
-              <div><span id="gr-kktp-pill" class="gem-badge gem-emerald">Sangat Berkembang → Pengayaan</span></div>
+              <strong id="gr-final-val" style="font-family: var(--font-fantasy); font-size: 1.8rem; color: var(--gold-light);">92.5</strong>
+              <div><span id="gr-kktp-pill" class="gem-badge gem-emerald">Pengayaan (≥86)</span></div>
             </div>
           </div>
         </div>
 
         <div class="fantasy-card stack">
-          <h2 style="color: var(--teal-main); font-size: 1.12rem;">🔑 Kunci Jawaban Resmi (Lampiran B.1, B.3 &amp; Remedial)</h2>
+          <h2 style="color: var(--teal-main); font-size: 1.02rem;">🔑 Kunci Jawaban (B.1, B.3 &amp; Remedial)</h2>
           <div id="guru-answer-keys" class="grid-2"></div>
         </div>
       </div>
 
-      <!-- TAB 3: CLASSROOM PRESENTATION SUMMARY -->
       <div id="gtab-presentasi" class="fantasy-card stack" style="display: none;">
-        <h2 style="color: var(--gold-light); font-size: 1.25rem;">📽 Peta Pengajaran 4 JP (180 Menit) — Siap Proyektor</h2>
+        <h2 style="color: var(--gold-light); font-size: 1.1rem;">📽 Alur Pertemuan 4 JP (180 Menit)</h2>
         <div class="grid-3">
           <div class="fantasy-subcard">
-            <span class="gem-badge gem-teal">1. Pendahuluan (20m)</span>
-            <p style="font-size: 0.85rem; color: var(--text-body); margin-top: 8px;">Siswa login memilih avatar hero &amp; gaya belajar, lalu menyelesaikan <strong>Quest 1 (Diagnostik B.1)</strong>.</p>
+            <span class="gem-badge gem-teal">Pendahuluan (20m)</span>
+            <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 6px;">Login siswa, pemantik, &amp; Quest 1 (Diagnostik B.1).</p>
           </div>
           <div class="fantasy-subcard">
-            <span class="gem-badge">2. Fase 1–4 PjBL (100m)</span>
-            <p style="font-size: 0.85rem; color: var(--text-body); margin-top: 8px;">Guru demo live di <strong>Quest 3 (Koloseum Arjuna vs Srikandi)</strong>, lalu kelompok mengerjakan <strong>LKPD Langkah 1–6</strong> di IDE.</p>
+            <span class="gem-badge">Fase 1–4 (100m)</span>
+            <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 6px;">Demo Koloseum (Quest 3) &amp; praktikum LKPD Langkah 1–6 di IDE.</p>
           </div>
           <div class="fantasy-subcard">
-            <span class="gem-badge gem-crimson">3. Fase 5–6 &amp; Penutup (60m)</span>
-            <p style="font-size: 0.85rem; color: var(--text-body); margin-top: 8px;">Demo kelompok 3–5 menit, <strong>Boss Battle Malakor (Sumatif B.3)</strong>, lalu rute otomatis Pengayaan / Remedial.</p>
+            <span class="gem-badge gem-crimson">Fase 5–6 &amp; Penutup (60m)</span>
+            <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 6px;">Demo kelompok, Boss Battle (B.3), lalu Pengayaan / Remedial.</p>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="fantasy-subcard">
-            <strong style="color: var(--gold-light);">🏛️ 4 Pilar OOP (Ringkas)</strong>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
-              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-encapsulation.svg" width="38" height="38" alt="" /><div><strong style="font-size:0.84rem;">Enkapsulasi</strong><br/><small style="color:var(--text-muted);">private + setHp()</small></div></div>
-              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-inheritance.svg" width="38" height="38" alt="" /><div><strong style="font-size:0.84rem;">Pewarisan</strong><br/><small style="color:var(--text-muted);">extends &amp; super()</small></div></div>
-              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-polymorphism.svg" width="38" height="38" alt="" /><div><strong style="font-size:0.84rem;">Polimorfisme</strong><br/><small style="color:var(--text-muted);">@Override serang()</small></div></div>
-              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-abstraction.svg" width="38" height="38" alt="" /><div><strong style="font-size:0.84rem;">Abstraksi</strong><br/><small style="color:var(--text-muted);">abstract &amp; interface</small></div></div>
+            <strong style="color: var(--gold-light); font-size: 0.9rem;">4 Pilar OOP</strong>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-encapsulation.svg" width="34" height="34" alt="" /><div><strong style="font-size:0.82rem;">Enkapsulasi</strong><br/><small style="color:var(--text-muted);">private + setHp()</small></div></div>
+              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-inheritance.svg" width="34" height="34" alt="" /><div><strong style="font-size:0.82rem;">Pewarisan</strong><br/><small style="color:var(--text-muted);">extends &amp; super()</small></div></div>
+              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-polymorphism.svg" width="34" height="34" alt="" /><div><strong style="font-size:0.82rem;">Polimorfisme</strong><br/><small style="color:var(--text-muted);">@Override serang()</small></div></div>
+              <div style="display:flex; gap:8px; align-items:center;"><img src="assets/relic-abstraction.svg" width="34" height="34" alt="" /><div><strong style="font-size:0.82rem;">Abstraksi</strong><br/><small style="color:var(--text-muted);">abstract &amp; interface</small></div></div>
             </div>
           </div>
           <div class="fantasy-subcard">
-            <strong style="color: var(--teal-main);">📜 Pengesahan Modul Ajar</strong>
-            <p style="font-size: 0.84rem; color: var(--text-body); margin-top: 8px;">
-              <strong>Penyusun:</strong> Varrel Ferryanto (NIM K3524069)<br/>
-              <strong>Pembimbing:</strong> Dr. Aris Budianto, S.T., M.Eng.<br/>
-              <strong>Sekolah:</strong> SMK Negeri 2 Surakarta — PPLG Kelas X / Genap 2026/2027<br/>
-              <strong>Tanggal:</strong> Surakarta, 3 Desember 2026
+            <strong style="color: var(--teal-main); font-size: 0.9rem;">Identitas Modul</strong>
+            <p style="font-size: 0.82rem; color: var(--text-body); margin-top: 6px;">
+              Penyusun: <strong>Varrel Ferryanto</strong> (K3524069)<br/>
+              Pembimbing: <strong>Dr. Aris Budianto, S.T., M.Eng.</strong><br/>
+              SMK Negeri 2 Surakarta • PPLG Kelas X • 2026/2027
             </p>
           </div>
         </div>
@@ -726,24 +647,21 @@
     </main>
   </section>
 
-  <!-- ======================================================================
-       INTERACTIVE ONBOARDING TUTORIAL OVERLAY (5 LANGKAH GRANDMASTER)
-       ====================================================================== -->
+  <!-- ================= TUTORIAL INTERAKTIF ================= -->
   <div id="tutorial-backdrop" class="tutorial-backdrop"></div>
-  <div id="tutorial-dialog-wrap" class="tutorial-dialog-wrap pos-center" role="dialog" aria-modal="true" aria-label="Tutorial Interaktif Legend of OOP">
+  <div id="tutorial-dialog-wrap" class="tutorial-dialog-wrap pos-center" role="dialog" aria-modal="true" aria-label="Tutorial Game">
     <div class="tutorial-card">
       <div class="tutorial-sage-col">
-        <img src="assets/npc-mentor.svg" alt="Grandmaster Sage OOP" class="tutorial-sage-img" />
-        <span class="gem-badge" style="font-size: 0.66rem;">GRANDMASTER</span>
+        <img src="assets/npc-mentor.svg" alt="Sage OOP" class="tutorial-sage-img" />
         <div id="tutorial-dots" class="tutorial-dots"></div>
       </div>
       <div>
-        <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 6px;">
-          <span id="tutorial-step-tag" class="gem-badge gem-teal">TUTORIAL 1 / 5</span>
-          <button id="btn-tutorial-skip" class="rpg-btn rpg-btn-sm" style="padding: 4px 10px; font-size: 0.72rem;">Lewati ✕</button>
+        <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 4px;">
+          <span id="tutorial-step-tag" class="gem-badge gem-teal">1 / 5</span>
+          <button id="btn-tutorial-skip" class="rpg-btn rpg-btn-sm" style="padding: 3px 9px; font-size: 0.72rem;">Lewati ✕</button>
         </div>
-        <h2 id="tutorial-title" style="color: var(--gold-light); font-size: 1.2rem;">Selamat Datang, Petualang!</h2>
-        <p id="tutorial-desc" style="font-size: 0.87rem; color: var(--text-body); margin-top: 6px;"></p>
+        <h2 id="tutorial-title" style="color: var(--gold-light); font-size: 1.08rem;">Tutorial</h2>
+        <p id="tutorial-desc" style="font-size: 0.84rem; color: var(--text-body); margin-top: 4px;"></p>
         <div id="tutorial-interactive-area" class="tutorial-interactive-box"></div>
         <div class="tutorial-footer">
           <button id="btn-tutorial-prev" class="rpg-btn rpg-btn-sm">← Kembali</button>
@@ -755,23 +673,19 @@
     </div>
   </div>
 
-  <!-- ======================================================================
-       RELIC / QUEST VICTORY CELEBRATION MODAL
-       ====================================================================== -->
+  <!-- ================= RELIC MODAL ================= -->
   <div id="reward-modal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="fantasy-card modal-box stack" style="align-items: center;">
-      <span class="gem-badge">✦ PENCAPAIAN TERBUKA ✦</span>
-      <img id="reward-img" src="assets/relic-encapsulation.svg" alt="Relik OOP" style="width: 112px; height: 112px;" />
-      <h2 id="reward-title" style="color: var(--gold-light); font-size: 1.45rem;">Relik Diperoleh!</h2>
-      <p id="reward-desc" style="font-size: 0.9rem; color: var(--text-body);"></p>
-      <button id="btn-reward-close" class="rpg-btn rpg-btn-gold" style="min-width: 180px;">Lanjutkan Petualangan!</button>
+      <span class="gem-badge">RELIK TERBUKA</span>
+      <img id="reward-img" src="assets/relic-encapsulation.svg" alt="Relik" style="width: 96px; height: 96px;" />
+      <h2 id="reward-title" style="color: var(--gold-light); font-size: 1.3rem;">Relik!</h2>
+      <p id="reward-desc" style="font-size: 0.86rem; color: var(--text-body);"></p>
+      <button id="btn-reward-close" class="rpg-btn rpg-btn-gold" style="min-width: 150px;">Lanjut</button>
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Scripts -->
   <script src="js/sfx.js"></script>
   <script src="js/data.js"></script>
   <script src="js/simulator.js"></script>

@@ -82,7 +82,7 @@
       this.round = 0;
       this.p1 = { nama: 'Arjuna', hp: 100, maxHp: 100, atk: 15, armor: 10, badge: 'Warrior • Pedang Baja' };
       this.p2 = { nama: 'Srikandi', hp: 80, maxHp: 80, atk: 12, mana: 20, maxMana: 20, badge: 'Mage • Bola Api' };
-      this.narrator = '⚔️ Pilih aksi serangan, jalankan Simulasi 3 Ronde, atau uji serangan Hacker pada Perisai private!';
+      this.narrator = 'Pilih aksi duel atau uji enkapsulasi di bawah.';
       this.narratorAlert = false;
       this.logs = [
         '=== STATUS AWAL ===',
@@ -155,7 +155,7 @@
       }, 210);
       this.setFile('Warrior.java', [14, 15, 16, 17, 18, 19], 'hl-gold');
       this.logs.push(`Arjuna menebas Srikandi dengan Pedang Baja (-${dmg} HP)`);
-      this.setNarrator(`⚔️ POLIMORFISME (@Override): Arjuna menebas Srikandi dengan Pedang Baja (-20 HP)!`);
+      this.setNarrator(`⚔️ Arjuna menebas Srikandi (-20 HP) [Warrior @Override]`);
       this.renderFighters();
       this.onMissionAction?.('warrior');
     }
@@ -175,7 +175,7 @@
         }, 210);
         this.setFile('Mage.java', [14, 15, 16, 17, 18, 19, 20, 21], 'hl-active');
         this.logs.push(`Srikandi melempar Bola Api ke Arjuna (-${dmg} HP) | Sisa Mana: ${this.p2.mana}`);
-        this.setNarrator(`🔥 BOLA API (@Override): Mana berkurang ke ${this.p2.mana}, Arjuna terkena -27 HP!`);
+        this.setNarrator(`🔥 Srikandi lempar Bola Api (-27 HP) | Sisa Mana: ${this.p2.mana}`);
       } else {
         const dmg = this.p2.atk; // 12
         this.p1.hp = Math.max(0, this.p1.hp - dmg);
@@ -189,7 +189,7 @@
         }, 210);
         this.setFile('Mage.java', [22, 23, 24], 'hl-gold');
         this.logs.push(`Srikandi kehabisan mana! Memakai serangan dasar (-${dmg} HP).`);
-        this.setNarrator(`⚡ FALLBACK super.serang(): Mana Srikandi 0! Serangan otomatis kembali ke jurus dasar kelas induk (-12 HP)!`);
+        this.setNarrator(`⚡ Mana habis! Srikandi pakai super.serang() (-12 HP)`);
       }
       this.renderFighters();
       this.onMissionAction?.('mage');
@@ -201,8 +201,8 @@
       this.spawnPopup('col-p1', '🛡️ PRIVATE BLOCKED!', 'shield');
       this.p1.badge = 'ERROR: hp has private access!';
       this.setFile('Karakter.java', [6], 'hl-crimson');
-      this.logs.push('ERROR: MainGame.java:22: hp has private access in Karakter (p1.hp = -999 DITOLAK!)');
-      this.setNarrator('🚫 SERANGAN HACKER DIGAGALKAN! Baris `p1.hp = -999;` ditolak kompiler Java karena atribut `hp` dilindungi `private`!', true);
+      this.logs.push('ERROR: hp has private access in Karakter (p1.hp = -999 ditolak)');
+      this.setNarrator('🚫 Ditolak! hp bersifat private (p1.hp = -999 error)', true);
       this.renderFighters();
       this.onMissionAction?.('hack');
     }
@@ -220,8 +220,8 @@
       this.logs.push(`=== UJI ENKAPSULASI === p2.setHp(${n}) → [Srikandi] HP: ${this.p2.hp}`);
       this.setNarrator(
         isNeg
-          ? `🛡️ VALIDASI SETTER AKTIF! p2.setHp(${n}) ditahan oleh if (hp < 0) sehingga HP Srikandi aman berhenti di 0 (bukan ${n})!`
-          : `✨ p2.setHp(${n}) berhasil memperbarui HP Srikandi menjadi ${n} lewat jalur resmi setter.`
+          ? `🛡️ setHp(${n}) ditahan validasi → HP Srikandi jadi 0`
+          : `✨ setHp(${n}) → HP Srikandi jadi ${n}`
       );
       this.renderFighters();
       this.onMissionAction?.('setter');
@@ -240,7 +240,7 @@
         this.renderRoundTag();
         this.logs.push(`--- Ronde ${r} ---`);
         this.setFile('MainGame.java', [13, 14, 15], 'hl-active');
-        this.setNarrator(`🔔 RONDE ${r} / 3 DIMULAI — Memanggil p1.serang(p2) & p2.serang(p1)...`);
+        this.setNarrator(`Ronde ${r} / 3...`);
         await this.sleep(600);
 
         if (myToken !== this.seqToken) return;
@@ -271,7 +271,7 @@
       const btn = document.getElementById('btn-arena-auto');
       if (btn) {
         btn.disabled = this.isRunning;
-        btn.textContent = this.isRunning ? '⏳ Pertarungan 3 Ronde...' : '⚡ Auto Duel 3 Ronde (MainGame)';
+        btn.textContent = this.isRunning ? '⏳ Duel...' : '⚡ Auto 3 Ronde';
       }
     }
 

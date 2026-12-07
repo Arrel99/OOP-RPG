@@ -148,19 +148,19 @@ window.OOP_DATA = {
 
   pemantik: [
     {
-      tag: 'Rahasia Class',
-      q: 'Jika gim RPG punya 50 monster, kenapa repot membuat variabel satu per satu (hp1, hp2... hp50)?',
-      ans: 'Dengan Class sebagai cetak biru, cukup buat 1 cetakan Karakter lalu cetak banyak Object secara rapi!'
+      tag: 'Class & Object',
+      q: 'Kalau gim punya 50 monster, kenapa repot bikin variabel satu-satu (hp1, hp2... hp50)?',
+      ans: 'Cukup buat 1 Class Karakter sebagai cetakan, lalu buat banyak Object dari situ.'
     },
     {
-      tag: 'Rahasia Enkapsulasi',
-      q: 'Mengapa HP pemain atau saldo koin tidak boleh bebas diubah langsung dari kode luar?',
-      ans: 'Agar hacker atau bug tidak bisa mengubahnya menjadi -999! Gunakan private + setter bervalidasi.'
+      tag: 'Enkapsulasi',
+      q: 'Kenapa HP atau saldo koin tidak boleh bebas diubah dari kode luar?',
+      ans: 'Supaya nilainya tidak bisa diubah jadi negatif (-999). Kunci pakai private + setter.'
     },
     {
-      tag: 'Rahasia Polimorfisme',
-      q: 'Bagaimana Warrior dan Mage sama-sama punya perintah serang(), tapi jurusnya berbeda?',
-      ans: 'Dengan Pewarisan (extends) dan @Override, satu mantra serang() menghasilkan Pedang Baja atau Bola Api!'
+      tag: 'Polimorfisme',
+      q: 'Kenapa Warrior dan Mage sama-sama punya serang(), tapi aksinya beda?',
+      ans: 'Karena pewarisan (extends) dan @Override membuat tiap kelas punya versi serang() sendiri.'
     }
   ],
 
@@ -222,26 +222,26 @@ window.OOP_DATA = {
   accessModifiers: {
     private: {
       name: 'private',
-      badge: 'PERISAI TERKUAT (ENKAPSULASI)',
-      desc: 'Hanya bisa disentuh di dalam Class Karakter sendiri! Goblin Hacker dari luar langsung MENTAL.',
+      badge: 'Paling Tertutup',
+      desc: 'Hanya bisa diakses di dalam class itu sendiri. Dipakai untuk enkapsulasi atribut seperti hp.',
       zones: [true, false, false, false]
     },
     default: {
       name: '(default)',
-      badge: 'PERISAI PACKAGE',
-      desc: 'Bisa diakses sesama class dalam 1 package (com.smkn2surakarta.pplg.rpg), tapi tertutup bagi package lain.',
+      badge: '1 Package',
+      desc: 'Bisa diakses oleh class lain selama masih di package yang sama.',
       zones: [true, true, false, false]
     },
     protected: {
       name: 'protected',
-      badge: 'PERISAI PEWARISAN',
-      desc: 'Terbuka untuk class sendiri, package sama, dan seluruh Subclass (pewaris) walau beda package.',
+      badge: 'Pewarisan',
+      desc: 'Bisa diakses class sendiri, package sama, dan semua subclass walau beda package.',
       zones: [true, true, true, false]
     },
     public: {
       name: 'public',
-      badge: 'GERBANG TERBUKA',
-      desc: 'Dapat diakses semua class di mana pun. Ideal untuk method aksi seperti serang() & getter/setter.',
+      badge: 'Terbuka',
+      desc: 'Bisa diakses dari semua class. Cocok untuk constructor, getter/setter, dan serang().',
       zones: [true, true, true, true]
     }
   },
@@ -251,15 +251,15 @@ window.OOP_DATA = {
     {
       id: 'b1',
       weight: 15,
-      title: 'Fase 1/5 — Cetak Biru vs Wujud Nyata (Bobot 15)',
-      attackName: 'Jurus Blueprint Strike',
-      prompt: 'Malakor mengejek: "Class dan Object itu sama saja!" Pilih mantra yang tepat untuk mematahkan argumennya:',
+      title: 'Fase 1/5 — Class vs Object (15 poin)',
+      attackName: 'Blueprint Strike',
+      prompt: 'Apa perbedaan mendasar antara Class dan Object?',
       snippet: '',
       opts: [
-        'Class adalah cetak biru/templat (atribut & method), sedangkan Object adalah wujud nyata (instance) hasil `new` — misal Class Senjata → objek `pedangBaja` & `busurKayu`.',
-        'Class adalah data nyata di memori RAM, sedangkan Object hanya nama folder package.',
-        'Class hanya berisi angka `int`, sedangkan Object hanya berisi teks `String`.',
-        'Class tidak bisa punya method, sedangkan Object tidak bisa punya atribut.'
+        'Class = cetak biru (atribut & method); Object = wujud nyata (instance) dari class, misal Class Senjata → pedangBaja & busurKayu.',
+        'Class = data nyata di RAM; Object = nama folder package.',
+        'Class hanya berisi int; Object hanya berisi String.',
+        'Class tidak bisa punya method; Object tidak bisa punya atribut.'
       ],
       ans: 0,
       key: 'Class = cetak biru/templat atribut & method; Object = wujud nyata (instance) dari class. Contoh: Class Senjata → pedangBaja & busurKayu. (Skor 15)'
@@ -267,15 +267,15 @@ window.OOP_DATA = {
     {
       id: 'b2',
       weight: 25,
-      title: 'Fase 2/5 — Tambal Celah Enkapsulasi AkunPemain (Bobot 25)',
-      attackName: 'Perisai Enkapsulasi Maksimal',
-      prompt: 'Malakor meretas `a.saldoKoin = -500;` pada kode berikut! Perbaikan mana yang BENAR sesuai prinsip enkapsulasi?',
-      snippet: `public class AkunPemain {\n    public int saldoKoin; // CELAH TERBUKA!\n}\nAkunPemain a = new AkunPemain();\na.saldoKoin = -500;`,
+      title: 'Fase 2/5 — Perbaiki Enkapsulasi (25 poin)',
+      attackName: 'Shield Guard',
+      prompt: 'Kode ini membiarkan a.saldoKoin = -500;. Bagaimana cara memperbaikinya?',
+      snippet: `public class AkunPemain {\n    public int saldoKoin;\n}\nAkunPemain a = new AkunPemain();\na.saldoKoin = -500;`,
       opts: [
-        'Biarkan `public int saldoKoin;` lalu beri komentar agar jangan diisi negatif.',
-        'Ubah menjadi `private int saldoKoin;`, tambahkan `getSaldoKoin()` serta `setSaldoKoin(int s)` dengan validasi `if (s >= 0) { this.saldoKoin = s; }`.',
-        'Hapus variabel `saldoKoin` dari class `AkunPemain`.',
-        'Ganti tipe data `int` menjadi `String` agar tidak bisa negatif.'
+        'Biarkan public int saldoKoin; lalu beri komentar saja.',
+        'Ubah jadi private int saldoKoin;, tambah getSaldoKoin() dan setSaldoKoin(int s) dengan if (s >= 0) { this.saldoKoin = s; }.',
+        'Hapus variabel saldoKoin dari class AkunPemain.',
+        'Ganti tipe data int menjadi String.'
       ],
       ans: 1,
       key: 'Melanggar enkapsulasi karena saldoKoin bersifat public. Perbaikan: ubah jadi private int saldoKoin;, tambah getter getSaldoKoin() dan setter setSaldoKoin(int s) dengan if (s >= 0) { this.saldoKoin = s; }. (Skor 25)'
@@ -283,9 +283,9 @@ window.OOP_DATA = {
     {
       id: 'b3',
       weight: 20,
-      title: 'Fase 3/5 — Panggil Sekutu Archer extends Karakter (Bobot 20)',
-      attackName: 'Hujan Panah Pewarisan',
-      prompt: 'Pilih deklarasi class & constructor `Archer` (mewarisi `Karakter` + menambah `private int anakPanah`) yang valid!',
+      title: 'Fase 3/5 — Subclass Archer (20 poin)',
+      attackName: 'Arrow Volley',
+      prompt: 'Pilih deklarasi class & constructor Archer (extends Karakter + private int anakPanah) yang benar:',
       snippet: '// Atribut induk Karakter: nama, hp, attackPower',
       opts: [
         'public class Archer implements Karakter { public int anakPanah; }',
@@ -299,15 +299,15 @@ window.OOP_DATA = {
     {
       id: 'b4',
       weight: 20,
-      title: 'Fase 4/5 — Ilusi Kembar Polimorfisme (Bobot 20)',
-      attackName: 'Tebasan @Override Sejati',
-      prompt: 'Malakor meluncurkan ilusi Overloading vs Overriding! Mana penjelasan perbedaan yang tepat?',
+      title: 'Fase 4/5 — Overloading vs Overriding (20 poin)',
+      attackName: '@Override Slash',
+      prompt: 'Apa perbedaan Method Overloading dan Method Overriding?',
       snippet: '',
       opts: [
-        'Method Overloading terjadi dalam 1 class sama (nama sama, parameter beda); Method Overriding terjadi di subclass menulis ulang method induk dengan nama & parameter sama memakai `@Override`.',
-        'Method Overloading wajib di kelas anak memakai `@Override`; Method Overriding hanya di kelas induk.',
-        'Overloading menghapus constructor; Overriding membuat variabel menjadi `private`.',
-        'Keduanya hanya berlaku pada perulangan `for`.'
+        'Overloading: di 1 class sama, nama sama, parameter beda. Overriding: di subclass, menulis ulang method induk (nama & parameter sama) pakai @Override.',
+        'Overloading wajib pakai @Override di subclass; Overriding hanya di kelas induk.',
+        'Overloading menghapus constructor; Overriding mengubah variabel jadi private.',
+        'Keduanya hanya dipakai di perulangan for.'
       ],
       ans: 0,
       key: 'Overloading: 1 class sama, nama method sama, daftar parameter berbeda. Overriding: subclass menulis ulang method induk dengan nama & parameter sama menggunakan @Override. (Skor 20)'
@@ -315,15 +315,15 @@ window.OOP_DATA = {
     {
       id: 'b5',
       weight: 20,
-      title: 'Fase 5/5 — Serangan Pamungkas: Tracing Output Java (Bobot 20)',
-      attackName: 'Pamungkas Nusantara Strike',
-      prompt: 'Tebak output & sisa HP Bima saat kode berikut dieksekusi untuk menghabisi Malakor!',
+      title: 'Fase 5/5 — Tracing Output (20 poin)',
+      attackName: 'Final Strike',
+      prompt: 'Apa output dan sisa HP Bima saat kode ini dijalankan?',
       snippet: `Karakter hero = new Mage("Srikandi", 80, 12, 5);\nhero.serang(new Warrior("Bima", 100, 15, 10));\n// Mage.serang(): Bola Api (+15 dmg) jika mana >= 10,\n// else panggil super.serang(target) (dmg = attackPower).`,
       opts: [
-        'Bola Api keluar (-27 HP), sisa HP Bima = 73.',
-        'Program gagal kompilasi karena mana kurang dari 10.',
-        'Karena mana awal Srikandi 5 (< 10), blok `else` memanggil `super.serang(target)`: serangan dasar (-12 HP), sisa HP Bima menjadi 88!',
-        'Damage bernilai 0, sisa HP Bima tetap 100.'
+        'Bola Api (-27 HP), sisa HP Bima = 73.',
+        'Error kompilasi karena mana kurang dari 10.',
+        'Mana awal 5 (< 10), jadi masuk else → super.serang(target) (-12 HP). Sisa HP Bima = 88.',
+        'Damage 0, sisa HP Bima tetap 100.'
       ],
       ans: 2,
       key: 'Mana awal Srikandi 5 (< 10) sehingga masuk else dan memanggil super.serang(target). Pengurangan 12 HP → sisa HP Bima menjadi 88. (Skor 20)'

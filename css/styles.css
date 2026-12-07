@@ -159,25 +159,25 @@ code, pre { font-family: var(--font-mono); }
 .fantasy-card {
   background: linear-gradient(165deg, rgba(28, 22, 54, 0.94) 0%, rgba(16, 12, 32, 0.97) 100%);
   border: 1.5px solid var(--gold-border);
-  border-radius: var(--r-lg);
-  padding: 22px;
+  border-radius: var(--r-md);
+  padding: 16px 18px;
   box-shadow: var(--shadow-fantasy);
   position: relative;
 }
 .fantasy-card::before {
   content: '';
   position: absolute;
-  inset: 4px;
-  border-radius: calc(var(--r-lg) - 4px);
-  border: 1px solid rgba(254, 240, 138, 0.1);
+  inset: 3px;
+  border-radius: calc(var(--r-md) - 3px);
+  border: 1px solid rgba(254, 240, 138, 0.09);
   pointer-events: none;
 }
 
 .fantasy-subcard {
-  background: rgba(11, 8, 24, 0.74);
+  background: rgba(11, 8, 24, 0.76);
   border: 1px solid rgba(232, 184, 75, 0.24);
-  border-radius: var(--r-md);
-  padding: 15px 17px;
+  border-radius: 11px;
+  padding: 12px 14px;
 }
 
 /* Embossed RPG Buttons */
@@ -301,7 +301,7 @@ code, pre { font-family: var(--font-mono); }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 14px 12px;
   background:
     radial-gradient(circle at 50% 25%, rgba(232, 184, 75, 0.14), transparent 52%),
     url('../assets/bg-kingdom-map.svg') center/cover no-repeat;
@@ -309,34 +309,34 @@ code, pre { font-family: var(--font-mono); }
 
 .login-portal {
   width: 100%;
-  max-width: 880px;
+  max-width: 760px;
   background: linear-gradient(165deg, rgba(21, 15, 42, 0.95) 0%, rgba(11, 8, 24, 0.97) 100%);
   border: 2px solid var(--gold-border);
-  border-radius: 24px;
-  padding: 30px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), var(--shadow-gold-glow);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.85), var(--shadow-gold-glow);
   backdrop-filter: blur(14px);
 }
 
 .portal-header {
   text-align: center;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 .portal-crest {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
+  gap: 6px;
+  padding: 4px 12px;
   border-radius: 99px;
   background: rgba(232, 184, 75, 0.16);
   border: 1px solid var(--gold-border);
   color: var(--gold-light);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 .portal-title {
-  font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+  font-size: clamp(1.55rem, 3.2vw, 2.2rem);
   background: linear-gradient(180deg, #fffbeb 0%, #f6c453 58%, #b77615 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -345,28 +345,28 @@ code, pre { font-family: var(--font-mono); }
 }
 .portal-sub {
   color: var(--text-body);
-  font-size: 0.92rem;
-  margin-top: 6px;
+  font-size: 0.86rem;
+  margin-top: 3px;
 }
 
 .portal-role-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 22px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 .portal-role-btn {
-  padding: 13px 16px;
-  border-radius: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
   border: 1.5px solid rgba(232, 184, 75, 0.24);
   background: rgba(14, 10, 29, 0.85);
   color: var(--text-body);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   transition: all 0.2s ease;
 }
 .portal-role-btn:hover {
@@ -426,7 +426,12 @@ code, pre { font-family: var(--font-mono); }
 .login-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 12px;
+}
+.login-grid-3 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 10px;
 }
 
 /* ==========================================================================
@@ -440,12 +445,19 @@ code, pre { font-family: var(--font-mono); }
   background: linear-gradient(180deg, rgba(14, 10, 29, 0.97) 0%, rgba(10, 7, 20, 0.94) 100%);
   border-bottom: 1.5px solid var(--gold-border);
   backdrop-filter: blur(14px);
-  padding: 10px 20px;
+  padding: 8px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
+}
+
+.hud-relic-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  margin-right: 3px;
 }
 
 .hud-hero-profile {
@@ -556,20 +568,21 @@ code, pre { font-family: var(--font-mono); }
    ========================================================================== */
 
 .game-container {
-  max-width: 1220px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 18px 54px;
+  padding: 12px 16px 28px;
 }
 
 .map-stage {
   position: relative;
-  border-radius: 22px;
+  border-radius: 18px;
   overflow: hidden;
   border: 2px solid var(--gold-border);
   box-shadow: var(--shadow-fantasy);
   background: var(--bg-night);
-  aspect-ratio: 1200 / 560;
-  min-height: 400px;
+  aspect-ratio: 1200 / 470;
+  max-height: 440px;
+  width: 100%;
 }
 .map-bg-img {
   width: 100%;
@@ -580,20 +593,20 @@ code, pre { font-family: var(--font-mono); }
 
 .map-title-banner {
   position: absolute;
-  top: 14px;
-  left: 16px;
+  top: 12px;
+  left: 14px;
   background: rgba(11, 8, 24, 0.84);
   border: 1px solid var(--gold-border);
-  border-radius: 12px;
-  padding: 9px 15px;
+  border-radius: 11px;
+  padding: 7px 12px;
   backdrop-filter: blur(8px);
 }
 .map-title-banner h1 {
-  font-size: 1.12rem;
+  font-size: 1rem;
   color: var(--gold-light);
 }
 .map-title-banner p {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-body);
 }
 
@@ -603,12 +616,12 @@ code, pre { font-family: var(--font-mono); }
   transform: translate(-50%, -50%);
   background: linear-gradient(160deg, rgba(27, 21, 56, 0.94), rgba(12, 9, 27, 0.96));
   border: 2px solid var(--gold-main);
-  border-radius: 16px;
-  padding: 10px 14px;
-  min-width: 168px;
+  border-radius: 13px;
+  padding: 7px 11px;
+  min-width: 142px;
   text-align: center;
   color: var(--text-bright);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
   transition: transform 0.22s var(--ease), box-shadow 0.22s ease, border-color 0.22s ease;
   animation: pinFloat 3.4s ease-in-out infinite;
 }
@@ -665,27 +678,27 @@ code, pre { font-family: var(--font-mono); }
   50% { margin-top: -6px; }
 }
 
-/* Quick Quest Cards Row (Easy tap on mobile + summary) */
+/* Quick Quest Cards Row */
 .quest-quick-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 12px;
 }
 .quest-quick-card {
   background: linear-gradient(160deg, rgba(25, 19, 50, 0.92), rgba(14, 10, 29, 0.95));
   border: 1.5px solid rgba(232, 184, 75, 0.28);
-  border-radius: 14px;
-  padding: 13px;
+  border-radius: 12px;
+  padding: 10px 11px;
   text-align: left;
   transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 .quest-quick-card:hover {
   border-color: var(--gold-light);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 .quest-quick-card.cleared {
   border-color: rgba(52, 211, 153, 0.55);
@@ -693,26 +706,64 @@ code, pre { font-family: var(--font-mono); }
 
 /* Mentor Dialogue Bubble */
 .mentor-bar {
-  margin-top: 16px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   background: linear-gradient(95deg, rgba(27, 21, 56, 0.94), rgba(14, 11, 30, 0.94));
   border: 1.5px solid var(--gold-border);
-  border-radius: 16px;
-  padding: 14px 18px;
+  border-radius: 14px;
+  padding: 10px 14px;
 }
 .mentor-portrait {
-  width: 68px;
-  height: 68px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
   border: 2px solid var(--gold-main);
   object-fit: cover;
   flex-shrink: 0;
 }
 
+.stage-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.q1-battle-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.forge-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.arena-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.arena-bottom-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+
 /* ==========================================================================
-   QUEST STAGE VIEW SHELL
+   COLOSSEUM BATTLE ARENA (QUEST 3 & QUEST 4 BOSS)
    ========================================================================== */
 
 .quest-stage-view {
@@ -723,25 +774,12 @@ code, pre { font-family: var(--font-mono); }
   display: block;
 }
 
-.stage-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-/* ==========================================================================
-   COLOSSEUM BATTLE ARENA (QUEST 3 & QUEST 4 BOSS)
-   ========================================================================== */
-
 .colosseum-stage {
   position: relative;
-  border-radius: 20px;
+  border-radius: 18px;
   border: 2px solid var(--gold-border);
   overflow: hidden;
-  padding: 20px;
+  padding: 15px;
   background: url('../assets/bg-arena-colosseum.svg') center/cover no-repeat;
   box-shadow: var(--shadow-fantasy);
 }
@@ -796,11 +834,12 @@ code, pre { font-family: var(--font-mono); }
 
 .combatant-art {
   width: 100%;
-  aspect-ratio: 16 / 11;
-  border-radius: 12px;
+  aspect-ratio: 16 / 9;
+  max-height: 180px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(254, 240, 138, 0.2);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   position: relative;
   background: #0a0716;
 }
@@ -1197,28 +1236,45 @@ body.projector-mode .game-container {
 .toast.show { transform: translateY(0); opacity: 1; }
 
 /* Helpers */
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.stack { display: flex; flex-direction: column; gap: 16px; }
-.flex-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.flex-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (DESKTOP → TABLET → MOBILE)
    ========================================================================== */
 
-@media (max-width: 980px) {
-  .map-stage { display: none; }
-  .quest-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .duel-grid { grid-template-columns: 1fr; }
-  .vs-medallion { margin: 0 auto; }
-  .shield-zones, .choice-grid, .grid-2, .grid-3, .login-grid-2 { grid-template-columns: 1fr; }
-  .avatar-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1080px) {
+  .arena-btn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .map-pin { min-width: 124px; padding: 6px 8px; }
+  .map-pin strong { font-size: 0.78rem; }
+  .map-pin small { display: none; }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 880px) {
+  .map-stage { display: none; }
+  .quest-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q1-battle-grid, .forge-layout { grid-template-columns: 1fr; }
+  .shield-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choice-grid, .grid-2, .grid-3, .login-grid-2, .login-grid-3 { grid-template-columns: 1fr; }
+  .avatar-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hud-relic-lbl { display: none; }
+}
+
+@media (max-width: 640px) {
+  .game-container { padding: 10px 10px 24px; }
+  .hud-bar { padding: 8px 10px; gap: 8px; }
+  .hud-avatar-frame { width: 40px; height: 40px; }
+  .hud-xp-wrap { min-width: 130px; }
+  .relic-slot { width: 28px; height: 28px; }
+  .duel-grid { grid-template-columns: 1fr; gap: 10px; }
+  .vs-medallion { width: 42px; height: 42px; font-size: 0.9rem; margin: 0 auto; }
+  .arena-btn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quest-quick-grid { grid-template-columns: 1fr; }
-  .hud-relics { display: none; }
   .mentor-bar { flex-direction: column; text-align: center; }
+  .combatant-art { max-height: 155px; }
+  .login-portal { padding: 16px 14px; }
 }
 
 /* Additional Living Asset Aura Animations */
@@ -1288,9 +1344,11 @@ body.projector-mode .game-container {
 .tutorial-dialog-wrap {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 16px;
   transform: translateX(-50%);
-  width: min(740px, calc(100vw - 28px));
+  width: min(640px, calc(100vw - 20px));
+  max-height: 88vh;
+  overflow-y: auto;
   z-index: 380;
   display: none;
 }

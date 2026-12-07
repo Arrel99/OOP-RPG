@@ -96,12 +96,12 @@
     if (newlyRelic) {
       openRewardModal(
         newlyRelic.img,
-        `Relik Diperoleh: ${newlyRelic.name}!`,
-        `Selamat ${stu.nama}! Kamu mendapatkan +${xpBonus} XP dan membuka Relik "${newlyRelic.name}" (${newlyRelic.sub}).`
+        newlyRelic.name,
+        `+${xpBonus} XP • ${newlyRelic.sub}`
       );
     } else if (newlyCleared) {
       SFX?.victory();
-      showToast(`✨ Quest selesai! +${xpBonus} XP diperoleh!`);
+      showToast(`Quest selesai! +${xpBonus} XP`);
     }
   }
 
@@ -172,9 +172,9 @@
     formSiswa?.addEventListener('submit', (e) => {
       e.preventDefault();
       const nama = (document.getElementById('login-nama').value || '').trim();
-      if (!nama) return;
-      const kelas = document.getElementById('login-kelas').value;
-      const kelompok = document.getElementById('login-kelompok').value;
+      const kelas = (document.getElementById('login-kelas').value || '').trim();
+      const kelompok = (document.getElementById('login-kelompok').value || '').trim();
+      if (!nama || !kelas || !kelompok) return;
       const style = document.getElementById('login-style').value;
       const key = `${nama.toLowerCase()}_${kelas.toLowerCase()}`.replace(/\s+/g, '_');
 
@@ -343,19 +343,19 @@
     const dialogue = document.getElementById('mentor-dialogue');
     const nextBtn = document.getElementById('btn-mentor-next-quest');
 
-    if (styleChip) styleChip.textContent = `Gaya: ${stu.style}`;
+    if (styleChip) styleChip.textContent = stu.style;
     if (dialogue) {
       if (stu.clearedQuests.length === 0) {
-        dialogue.innerHTML = `Halo <strong>${HL.escapeHtml(stu.nama)}</strong>! Mulailah dari <strong>Quest 1: Gerbang Pelatihan</strong> untuk mengalahkan Goblin Bug dan membuka Relik pertamamu!`;
+        dialogue.innerHTML = `Halo <strong>${HL.escapeHtml(stu.nama)}</strong>, mulai dari <strong>Quest 1</strong> untuk buka relik pertamamu.`;
       } else if (stu.clearedQuests.length < 4) {
-        dialogue.innerHTML = `Bagus sekali, <strong>${HL.escapeHtml(stu.nama)}</strong>! Kamu sudah meraih ${stu.relics.length}/4 Relik OOP. Lanjutkan ke <strong>${nextQuest.title}</strong> (${nextQuest.sub})!`;
+        dialogue.innerHTML = `Relik: <strong>${stu.relics.length}/4</strong>. Lanjut ke <strong>${nextQuest.title}</strong>.`;
       } else {
-        dialogue.innerHTML = `Luar biasa, Legenda OOP <strong>${HL.escapeHtml(stu.nama)}</strong>! Semua Relik telah bersinar. Kamu dapat mengulang duel Koloseum atau eksplorasi <strong>Menara Pengayaan</strong> di Quest 5!`;
+        dialogue.innerHTML = `Semua relik terkumpul! Cek <strong>Menara Pengayaan</strong> atau ulangi duel Koloseum.`;
       }
     }
     if (nextBtn) {
       nextBtn.dataset.view = nextQuest.id;
-      nextBtn.textContent = `▶ Buka ${nextQuest.title}`;
+      nextBtn.textContent = `▶ ${nextQuest.title}`;
     }
   }
 
@@ -389,10 +389,9 @@
       pGrid.innerHTML = DATA.pemantik
         .map((p, i) => `
           <div class="fantasy-subcard" style="cursor:pointer;" id="q1-pem-${i}">
-            <span class="gem-badge gem-violet" style="margin-bottom:6px;">${p.tag}</span>
-            <p style="font-size:0.86rem; color:var(--text-bright); font-weight:600;">"${p.q}"</p>
-            <p class="q1-pem-ans" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(232,184,75,0.3); font-size:0.82rem; color:var(--teal-main);">✨ ${p.ans}</p>
-            <small style="display:block; margin-top:8px; color:var(--gold-main); font-weight:700;">Klik untuk intip rahasia →</small>
+            <span class="gem-badge gem-violet" style="margin-bottom:5px;">${p.tag}</span>
+            <p style="font-size:0.84rem; color:var(--text-bright); font-weight:600;">${p.q}</p>
+            <p class="q1-pem-ans" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed rgba(232,184,75,0.3); font-size:0.8rem; color:var(--teal-main);">${p.ans}</p>
           </div>
         `)
         .join('');
@@ -618,10 +617,10 @@
       const fb = document.getElementById('forge-feedback');
       if (clamped) {
         SFX?.shield();
-        if (fb) fb.textContent = `🛡️ Perisai setHp(${rawHp}) aktif! HP negatif ditolak & aman ditetapkan menjadi 0!`;
+        if (fb) fb.textContent = `🛡️ setHp(${rawHp}) → HP dikunci ke 0`;
       } else {
         SFX?.anvil();
-        if (fb) fb.textContent = `✨ Object baru "${nama}" berhasil dicetak di memori dari Blueprint ${getHeroById(role).cls}!`;
+        if (fb) fb.textContent = `✓ Object dibuat: new ${getHeroById(role).cls}("${nama}")`;
       }
     });
 
@@ -740,13 +739,13 @@
         stu.bossScore = bossScore;
         saveStorage();
       }
-      const rank = bossScore >= 86 ? 'RANK S — LEGENDA OOP' : bossScore >= 75 ? 'RANK A — KSATRIA TUNTAS' : 'RANK B — BUTUH LATIHAN';
+      const rank = bossScore >= 86 ? 'RANK S • PENGAYAAN' : bossScore >= 75 ? 'RANK A • TUNTAS KKTP' : 'RANK B • REMEDIAL';
       const statusText =
         bossScore >= 86
-          ? 'Sangat Berkembang (≥ 86)! Kamu berhak masuk Menara Pengayaan (Abstract Class & Interface DapatPulih).'
+          ? 'Nilai ≥ 86 — lanjut ke Menara Pengayaan.'
           : bossScore >= 75
-          ? 'Mencapai KKTP (75–85 — Tuntas)! Kamu menguasai konsep OOP dengan mantap.'
-          : 'Belum Mencapai KKTP (< 75). Mari perkuat konsep lewat Bengkel Remedial Motor agar makin jago!';
+          ? 'Mencapai KKTP (75–85).'
+          : 'Di bawah KKTP (< 75) — coba Bengkel Remedial.';
 
       box.innerHTML = `
         <div class="stack" style="text-align:center; align-items:center;">
@@ -1331,67 +1330,67 @@
     wrap?.classList.toggle('pos-center', tutStep === 0 || tutStep === 2 || tutStep === 4);
 
     if (tutStep === 0) {
-      title.textContent = `Selamat Datang, ${nama}!`;
-      desc.innerHTML = `Kamu telah memilih hero <strong>${hero.name} (${hero.cls})</strong>! Sebelum berpetualang menaklukkan <strong>Pemrograman Berorientasi Objek (OOP)</strong>, coba aktifkan dan uji suara fantasi kerajaan di bawah ini:`;
+      title.textContent = `Halo, ${nama}!`;
+      desc.innerHTML = `Heromu: <strong>${hero.name} (${hero.cls})</strong>. Tes audio dulu sebelum main:`;
       area.innerHTML = `
         <div class="flex-wrap" style="justify-content:center;">
-          <button type="button" id="tut-btn-harp" class="rpg-btn rpg-btn-teal rpg-btn-sm">🎵 Coba Bunyikan Harpa &amp; BGM</button>
-          <button type="button" id="tut-btn-sword" class="rpg-btn rpg-btn-sm">⚔️ Coba Efek Pedang</button>
-          <button type="button" id="tut-btn-fire" class="rpg-btn rpg-btn-mana rpg-btn-sm">🔥 Coba Bola Api</button>
+          <button type="button" id="tut-btn-harp" class="rpg-btn rpg-btn-teal rpg-btn-sm">🎵 Tes BGM</button>
+          <button type="button" id="tut-btn-sword" class="rpg-btn rpg-btn-sm">⚔️ Pedang</button>
+          <button type="button" id="tut-btn-fire" class="rpg-btn rpg-btn-mana rpg-btn-sm">🔥 Bola Api</button>
         </div>
-        <p id="tut-audio-note" style="font-size:0.78rem; color:var(--teal-main); text-align:center; margin-top:8px;">
-          Tip: Kamu bisa menyalakan/mematikan <strong>🎵 BGM</strong> &amp; <strong>🔊 SFX</strong> kapan saja di pojok kanan atas.
+        <p id="tut-audio-note" style="font-size:0.76rem; color:var(--text-muted); text-align:center; margin-top:6px;">
+          Tombol 🎵 BGM &amp; 🔊 SFX ada di pojok kanan atas.
         </p>
       `;
       document.getElementById('tut-btn-harp')?.addEventListener('click', () => {
         SFX?.unlockAudio();
         SFX?.harp();
         syncAudioButtons();
-        document.getElementById('tut-audio-note').textContent = '✨ Musik Harpa Nusantara & BGM Fantasi aktif!';
+        document.getElementById('tut-audio-note').textContent = '🎵 BGM aktif.';
       });
       document.getElementById('tut-btn-sword')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.sword(); });
       document.getElementById('tut-btn-fire')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.fireball(); });
       rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
     } else if (tutStep === 1) {
       applyTutorialSpotlight('student-hud-bar');
-      title.textContent = 'Profil Hero, XP & 4 Relik OOP';
-      desc.innerHTML = `Perhatikan bilah atas yang bersinar! Setiap Quest memberimu <strong>XP untuk naik Level</strong> dan membuka <strong>4 Relik Pilar OOP</strong>. Klik ikon relik di bawah untuk melihat sumbernya:`;
+      title.textContent = 'Status & 4 Relik OOP';
+      desc.innerHTML = `XP, Level, dan 4 Relik OOP muncul di bar atas. Klik relik untuk lihat sumbernya:`;
       area.innerHTML = `
         <div class="flex-wrap" style="justify-content:center;">
           ${DATA.relics
             .map((r) => `
-              <button type="button" class="rpg-btn rpg-btn-sm tut-relic-peek" data-rname="${r.name}" data-rsub="${r.sub}" style="padding:6px 10px;">
-                <img src="${r.img}" width="26" height="26" alt="${r.name}" />
+              <button type="button" class="rpg-btn rpg-btn-sm tut-relic-peek" data-rname="${r.name}" data-rsub="${r.sub}" style="padding:5px 9px;">
+                <img src="${r.img}" width="24" height="24" alt="${r.name}" />
                 <span>${r.name.split(' ')[1] || r.name}</span>
               </button>
             `)
             .join('')}
         </div>
-        <p id="tut-relic-info" style="font-size:0.8rem; color:var(--gold-light); text-align:center; margin-top:8px;">
-          Klik salah satu relik di atas untuk mengintip cara mendapatkannya!
+        <p id="tut-relic-info" style="font-size:0.78rem; color:var(--gold-light); text-align:center; margin-top:6px;">
+          Klik salah satu relik di atas.
         </p>
       `;
       area.querySelectorAll('.tut-relic-peek').forEach((b) => {
         b.addEventListener('click', () => {
           SFX?.tutorialStep();
-          document.getElementById('tut-relic-info').textContent = `✦ ${b.dataset.rname}: Diperoleh dari ${b.dataset.rsub}!`;
+          document.getElementById('tut-relic-info').textContent = `${b.dataset.rname} — ${b.dataset.rsub}`;
         });
       });
       rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
     } else if (tutStep === 2) {
-      title.textContent = 'Latihan Kilat: Coba Aksi Enkapsulasi!';
-      desc.innerHTML = `Awas! <strong>Goblin Bug</strong> menyusup dan mencoba menulis <code>p1.hp = -999;</code>! Klik tombol perisai di bawah untuk memblokirnya:`;
+      title.textContent = 'Coba Blokir Bug';
+      desc.innerHTML = `Goblin coba ubah <code>p1.hp = -999;</code>. Klik perisai di bawah untuk memblokir:`;
       area.innerHTML = `
         <div class="tutorial-mini-duel">
           <div id="tut-goblin-wrap" class="tutorial-mini-enemy ${tutShieldCleared ? 'defeated' : ''}">
             <img src="assets/enemy-dummy.svg" alt="Goblin Bug" />
             <div>
-              <strong style="color:${tutShieldCleared ? '#6ee7b7' : '#fda4af'}; font-size:0.86rem;">${tutShieldCleared ? 'Goblin Bug Terpental!' : 'Goblin Bug Menyerang!'}</strong>
-              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-body);">${tutShieldCleared ? 'ERROR: hp has private access!' : 'Mencoba: p1.hp = -999;'}</div>
+              <strong style="color:${tutShieldCleared ? '#6ee7b7' : '#fda4af'}; font-size:0.84rem;">${tutShieldCleared ? 'Terblokir!' : 'Goblin Bug'}</strong>
+              <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-body);">${tutShieldCleared ? 'hp has private access' : 'p1.hp = -999;'}</div>
             </div>
           </div>
           <button type="button" id="tut-btn-shield" class="rpg-btn ${tutShieldCleared ? 'rpg-btn-teal' : 'rpg-btn-gold'} rpg-btn-sm" ${tutShieldCleared ? 'disabled' : ''}>
-            ${tutShieldCleared ? '✓ Perisai private Aktif!' : '🛡️ Aktifkan Perisai private!'}
+            ${tutShieldCleared ? '✓ Aman!' : '🛡️ Pakai private'}
           </button>
         </div>
       `;
@@ -1400,35 +1399,35 @@
         SFX?.shield();
         renderTutorialStep();
       });
-      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm" ${tutShieldCleared ? '' : 'disabled'}>${tutShieldCleared ? 'Mantap! Lanjut →' : '🔒 Klik Perisai Dulu'}</button>`;
+      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm" ${tutShieldCleared ? '' : 'disabled'}>${tutShieldCleared ? 'Lanjut →' : '🔒 Klik Perisai'}</button>`;
     } else if (tutStep === 3) {
       const mapEl = document.getElementById('map-stage-box');
       const isMapVisible = mapEl && window.getComputedStyle(mapEl).display !== 'none';
       applyTutorialSpotlight(isMapVisible ? 'map-stage-box' : 'quest-quick-grid');
-      title.textContent = 'Peta 5 Pulau Petualangan OOP';
-      desc.innerHTML = `Ikuti jalur emas pada <strong>Peta Kerajaan</strong> secara berurutan untuk menguasai seluruh materi modul ajar:`;
+      title.textContent = '5 Pulau Quest';
+      desc.innerHTML = `Selesaikan berurutan dari Quest 1 sampai 5:`;
       area.innerHTML = `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; font-size:0.76rem; text-align:center;">
-          <div class="fantasy-subcard" style="padding:8px;"><strong>🗡️ Q1</strong><br/>Pelatihan</div>
-          <div class="fantasy-subcard" style="padding:8px;"><strong>🛡️ Q2</strong><br/>Bengkel Forge</div>
-          <div class="fantasy-subcard" style="padding:8px;"><strong>⚔️ Q3</strong><br/>Koloseum RPG</div>
-          <div class="fantasy-subcard" style="padding:8px;"><strong>👹 Q4</strong><br/>Boss Malakor</div>
-          <div class="fantasy-subcard" style="padding:8px;"><strong>📜 Q5</strong><br/>LKPD &amp; Kitab</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:6px; font-size:0.74rem; text-align:center;">
+          <div class="fantasy-subcard" style="padding:6px;"><strong>🗡️ Q1</strong><br/>Pelatihan</div>
+          <div class="fantasy-subcard" style="padding:6px;"><strong>🛡️ Q2</strong><br/>Bengkel</div>
+          <div class="fantasy-subcard" style="padding:6px;"><strong>⚔️ Q3</strong><br/>Koloseum</div>
+          <div class="fantasy-subcard" style="padding:6px;"><strong>👹 Q4</strong><br/>Boss B.3</div>
+          <div class="fantasy-subcard" style="padding:6px;"><strong>📜 Q5</strong><br/>LKPD</div>
         </div>
       `;
       rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
     } else {
       SFX?.victory();
-      title.textContent = 'Siap Memulai Petualangan!';
-      desc.innerHTML = `Hebat sekali, <strong>${nama}</strong>! Kamu telah menuntaskan pelatihan dasar Grandmaster dan berhak atas <strong>+30 XP Bekal Petualang</strong>. Pilih tujuan pertamamu:`;
+      title.textContent = 'Siap Main (+30 XP)';
+      desc.innerHTML = `Bekal <strong>+30 XP</strong> ditambahkan. Mau langsung ke Quest 1 atau lihat peta?`;
       area.innerHTML = `
-        <div style="text-align:center; font-size:0.86rem; color:var(--gold-light); font-weight:700;">
-          🎁 Hadiah Pelatihan: +30 XP &amp; Akses Penuh Peta Nusantara Realm!
+        <div style="text-align:center; font-size:0.82rem; color:var(--gold-light); font-weight:700;">
+          🎁 Bonus Tutorial: +30 XP
         </div>
       `;
       rightWrap.innerHTML = `
-        <button id="btn-tut-finish-map" class="rpg-btn rpg-btn-sm">🗺️ Lihat Peta</button>
-        <button id="btn-tut-finish-q1" class="rpg-btn rpg-btn-gold rpg-btn-sm">🗡️ Mulai Quest 1 →</button>
+        <button id="btn-tut-finish-map" class="rpg-btn rpg-btn-sm">🗺️ Peta</button>
+        <button id="btn-tut-finish-q1" class="rpg-btn rpg-btn-gold rpg-btn-sm">🗡️ Quest 1 →</button>
       `;
       document.getElementById('btn-tut-finish-map')?.addEventListener('click', () => { SFX?.click(); closeTutorial(true, 'map'); });
       document.getElementById('btn-tut-finish-q1')?.addEventListener('click', () => { SFX?.portalEnter(); closeTutorial(true, 'q1'); });

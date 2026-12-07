@@ -1220,3 +1220,37 @@ body.projector-mode .game-container {
   .hud-relics { display: none; }
   .mentor-bar { flex-direction: column; text-align: center; }
 }
+
+/* Additional Living Asset Aura Animations */
+.vs-medallion {
+  animation: vsPulse 2.6s ease-in-out infinite;
+}
+@keyframes vsPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 22px -2px rgba(232, 184, 75, 0.45); }
+  50% { transform: scale(1.07); box-shadow: 0 0 34px 2px rgba(248, 210, 100, 0.72); }
+}
+
+.relic-slot.earned {
+  animation: relicShine 3s ease-in-out infinite;
+}
+@keyframes relicShine {
+  0%, 100% { box-shadow: 0 0 12px rgba(232, 184, 75, 0.42); }
+  50% { box-shadow: 0 0 22px rgba(254, 240, 138, 0.85); }
+}
+
+#reward-img {
+  animation: rewardPop 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(232, 184, 75, 0.65));
+}
+@keyframes rewardPop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

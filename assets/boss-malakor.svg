@@ -19,44 +19,59 @@
       <feGaussianBlur stdDeviation="7" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <style>
+      .boss-ring { transform-origin: 210px 164px; animation: spinB 16s linear infinite; }
+      .boss-hover { animation: levitate 2.8s ease-in-out infinite; }
+      .core-beat { transform-origin: 210px 228px; animation: corePulse 1.3s ease-in-out infinite; }
+      .glitch-1 { animation: glitchText 2.2s steps(2) infinite; }
+      .glitch-2 { animation: glitchText 1.9s steps(2) infinite 0.7s; }
+      .eye-blaze { animation: eyePulse 1.6s ease-in-out infinite; }
+      @keyframes spinB { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+      @keyframes levitate { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+      @keyframes corePulse { 0%, 100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
+      @keyframes glitchText {
+        0%, 82%, 100% { transform: translate(0, 0); opacity: 0.85; }
+        85% { transform: translate(-4px, 2px); opacity: 0.3; }
+        92% { transform: translate(4px, -2px); opacity: 1; }
+      }
+      @keyframes eyePulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+    </style>
   </defs>
 
   <rect width="420" height="340" fill="url(#bgBoss)"/>
 
-  <!-- Corrupted Glitch Rings -->
-  <g stroke="#f43f5e" fill="none" opacity="0.34">
-    <circle cx="210" cy="164" r="126" stroke-width="2" stroke-dasharray="14 8"/>
-    <polygon points="210,24 334,164 210,304 86,164" stroke-width="1.4"/>
+  <!-- Rotating Crimson Corrupted Ring -->
+  <g class="boss-ring" stroke="#f43f5e" fill="none" opacity="0.4">
+    <circle cx="210" cy="164" r="126" stroke-width="2.2" stroke-dasharray="14 8"/>
+    <polygon points="210,24 334,164 210,304 86,164" stroke-width="1.5"/>
   </g>
 
-  <!-- Floating Corrupted Bug Runes (-999 / ERROR) -->
-  <g font-family="Consolas, monospace" font-weight="700" fill="#fb7185" opacity="0.72" filter="url(#glowBoss)">
-    <text x="36" y="76" font-size="16">hp = -999</text>
-    <text x="308" y="88" font-size="15">ERROR!</text>
-    <text x="26" y="264" font-size="14">public leak</text>
-    <text x="304" y="256" font-size="15">NullBug</text>
+  <!-- Glitching Corrupted Bug Runes -->
+  <g font-family="Consolas, monospace" font-weight="700" fill="#fb7185" filter="url(#glowBoss)">
+    <text class="glitch-1" x="32" y="76" font-size="16">hp = -999</text>
+    <text class="glitch-2" x="308" y="88" font-size="15">ERROR!</text>
+    <text class="glitch-2" x="24" y="264" font-size="14">public leak</text>
+    <text class="glitch-1" x="304" y="256" font-size="15">NullBug</text>
   </g>
 
-  <!-- Horned Dark Wings / Spikes -->
-  <path d="M126 160 L34 86 L68 188 L46 244 L132 218 Z" fill="#230b20" stroke="#f43f5e" stroke-width="2"/>
-  <path d="M294 160 L386 86 L352 188 L374 244 L288 218 Z" fill="#230b20" stroke="#f43f5e" stroke-width="2"/>
+  <!-- Levitating Boss Body -->
+  <g class="boss-hover">
+    <path d="M126 160 L34 86 L68 188 L46 244 L132 218 Z" fill="#230b20" stroke="#f43f5e" stroke-width="2"/>
+    <path d="M294 160 L386 86 L352 188 L374 244 L288 218 Z" fill="#230b20" stroke="#f43f5e" stroke-width="2"/>
+    <path d="M116 178 L210 144 L304 178 L328 340 L92 340 Z" fill="url(#bossArmor)" stroke="#f43f5e" stroke-width="2.4"/>
 
-  <!-- Massive Armored Golem Torso -->
-  <path d="M116 178 L210 144 L304 178 L328 340 L92 340 Z" fill="url(#bossArmor)" stroke="#f43f5e" stroke-width="2.4"/>
-  <!-- Glowing Corrupted Reactor Core -->
-  <polygon points="210,188 256,226 210,286 164,226" fill="#1a0918" stroke="url(#crimsonFire)" stroke-width="3"/>
-  <polygon points="210,204 238,228 210,264 182,228" fill="#f43f5e" filter="url(#glowBoss)"/>
-  <polygon points="210,216 222,228 210,246 198,228" fill="#ffe4e6"/>
+    <!-- Pulsing Reactor Core -->
+    <polygon points="210,188 256,226 210,286 164,226" fill="#1a0918" stroke="url(#crimsonFire)" stroke-width="3"/>
+    <g class="core-beat">
+      <polygon points="210,204 238,228 210,264 182,228" fill="#f43f5e" filter="url(#glowBoss)"/>
+      <polygon points="210,216 222,228 210,246 198,228" fill="#ffe4e6"/>
+    </g>
 
-  <!-- Demon Horns & Crown -->
-  <path d="M158 104 C126 70 124 38 148 18 C144 48 158 68 180 84 Z" fill="url(#crimsonFire)"/>
-  <path d="M262 104 C294 70 296 38 272 18 C276 48 262 68 240 84 Z" fill="url(#crimsonFire)"/>
-
-  <!-- Armored Boss Mask / Head -->
-  <path d="M160 88 L210 66 L260 88 L252 154 L210 176 L168 154 Z" fill="#180b1f" stroke="#f43f5e" stroke-width="2.4"/>
-  <!-- Blazing Crimson Eyes -->
-  <polygon points="176,112 200,122 194,132 178,126" fill="#fb7185" filter="url(#glowBoss)"/>
-  <polygon points="244,112 220,122 226,132 242,126" fill="#fb7185" filter="url(#glowBoss)"/>
-  <!-- Jagged Glitch Jaw -->
-  <path d="M182 148 L192 140 L202 150 L210 140 L218 150 L228 140 L238 148" fill="none" stroke="#fda4af" stroke-width="2.5"/>
+    <path d="M158 104 C126 70 124 38 148 18 C144 48 158 68 180 84 Z" fill="url(#crimsonFire)"/>
+    <path d="M262 104 C294 70 296 38 272 18 C276 48 262 68 240 84 Z" fill="url(#crimsonFire)"/>
+    <path d="M160 88 L210 66 L260 88 L252 154 L210 176 L168 154 Z" fill="#180b1f" stroke="#f43f5e" stroke-width="2.4"/>
+    <polygon class="eye-blaze" points="176,112 200,122 194,132 178,126" fill="#fb7185" filter="url(#glowBoss)"/>
+    <polygon class="eye-blaze" points="244,112 220,122 226,132 242,126" fill="#fb7185" filter="url(#glowBoss)"/>
+    <path d="M182 148 L192 140 L202 150 L210 140 L218 150 L228 140 L238 148" fill="none" stroke="#fda4af" stroke-width="2.5"/>
+  </g>
 </svg>

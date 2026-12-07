@@ -11,39 +11,59 @@
       <stop offset="100%" stop-color="#0a0a18"/>
     </radialGradient>
     <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
-      <stop offset="45%" stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.5"/>
       <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
     </radialGradient>
+    <style>
+      .eclipse-pulse { animation: ecPulse 4.5s ease-in-out infinite; transform-origin: 550px 110px; }
+      .torch-flicker-l { animation: flicker 1.4s ease-in-out infinite; transform-origin: 102px 108px; }
+      .torch-flicker-r { animation: flicker 1.6s ease-in-out infinite 0.5s; transform-origin: 998px 108px; }
+      .rune-march { animation: dashRun 6s linear infinite; }
+      .ember-a { animation: riseEmber 4.8s linear infinite; }
+      .ember-b { animation: riseEmber 5.6s linear infinite 1.4s; }
+      .ember-c { animation: riseEmber 4.2s linear infinite 2.3s; }
+      @keyframes ecPulse { 0%, 100% { transform: scale(1); opacity: 0.14; } 50% { transform: scale(1.16); opacity: 0.28; } }
+      @keyframes flicker { 0%, 100% { transform: scale(1); opacity: 0.82; } 35% { transform: scale(1.12); opacity: 1; } 70% { transform: scale(0.94); opacity: 0.72; } }
+      @keyframes dashRun { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+      @keyframes riseEmber { 0% { transform: translateY(40px); opacity: 0; } 25% { opacity: 0.9; } 85% { opacity: 0.4; } 100% { transform: translateY(-130px); opacity: 0; } }
+    </style>
   </defs>
 
   <rect width="1100" height="420" fill="url(#arenaSky)"/>
 
-  <!-- Glowing Full Moon / Arcane Eclipse -->
-  <circle cx="550" cy="110" r="64" fill="#fde68a" opacity="0.12"/>
-  <circle cx="550" cy="110" r="42" fill="#f6c453" opacity="0.22"/>
+  <!-- Pulsing Arcane Eclipse -->
+  <circle class="eclipse-pulse" cx="550" cy="110" r="68" fill="#fde68a"/>
+  <circle cx="550" cy="110" r="42" fill="#f6c453" opacity="0.24"/>
   <circle cx="550" cy="110" r="36" fill="#171230"/>
 
   <!-- Ancient Nusantara Candi Colosseum Pillars -->
-  <g fill="#121024" stroke="#e8b84b" stroke-opacity="0.24" stroke-width="1.5">
+  <g fill="#121024" stroke="#e8b84b" stroke-opacity="0.26" stroke-width="1.5">
     <path d="M55 290 L75 95 L130 95 L150 290 Z"/>
     <path d="M210 275 L224 135 L268 135 L282 275 Z"/>
     <path d="M818 275 L832 135 L876 135 L890 275 Z"/>
     <path d="M950 290 L970 95 L1025 95 L1045 290 Z"/>
   </g>
 
-  <!-- Torchlight Auras -->
-  <circle cx="102" cy="108" r="56" fill="url(#torchGlow)"/>
-  <circle cx="998" cy="108" r="56" fill="url(#torchGlow)"/>
+  <!-- Flickering Torch Flames & Auras -->
+  <g class="torch-flicker-l">
+    <circle cx="102" cy="108" r="62" fill="url(#torchGlow)"/>
+    <path d="M102 72 C112 88 114 102 102 112 C90 102 92 88 102 72 Z" fill="#fef08a"/>
+  </g>
+  <g class="torch-flicker-r">
+    <circle cx="998" cy="108" r="62" fill="url(#torchGlow)"/>
+    <path d="M998 72 C1008 88 1010 102 998 112 C986 102 988 88 998 72 Z" fill="#fef08a"/>
+  </g>
 
-  <!-- Battle Colosseum Floor & Glowing OOP Magic Circle -->
-  <ellipse cx="550" cy="348" rx="540" ry="118" fill="url(#arenaFloor)" stroke="#e8b84b" stroke-opacity="0.42" stroke-width="2.5"/>
-  <ellipse cx="550" cy="348" rx="340" ry="66" fill="none" stroke="#2dd4bf" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="10 8"/>
-  <ellipse cx="550" cy="348" rx="170" ry="34" fill="none" stroke="#e8b84b" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Colosseum Floor & Animated Magic Circle -->
+  <ellipse cx="550" cy="348" rx="540" ry="118" fill="url(#arenaFloor)" stroke="#e8b84b" stroke-opacity="0.45" stroke-width="2.5"/>
+  <ellipse class="rune-march" cx="550" cy="348" rx="340" ry="66" fill="none" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 8"/>
+  <ellipse class="rune-march" cx="550" cy="348" rx="170" ry="34" fill="none" stroke="#e8b84b" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="8 10"/>
 
-  <!-- Floating Embers -->
-  <g fill="#f6c453" opacity="0.8">
-    <circle cx="170" cy="180" r="2.2"/><circle cx="340" cy="120" r="1.8"/><circle cx="760" cy="130" r="2.2"/>
-    <circle cx="910" cy="190" r="2"/><circle cx="520" cy="210" r="1.6"/><circle cx="620" cy="175" r="2"/>
+  <!-- Rising Floating Arena Embers -->
+  <g fill="#f6c453">
+    <circle class="ember-a" cx="170" cy="240" r="2.6"/><circle class="ember-b" cx="340" cy="210" r="2.2"/>
+    <circle class="ember-c" cx="760" cy="220" r="2.5"/><circle class="ember-a" cx="910" cy="250" r="2.3"/>
+    <circle class="ember-b" cx="520" cy="260" r="2"/><circle class="ember-c" cx="620" cy="235" r="2.4"/>
   </g>
 </svg>

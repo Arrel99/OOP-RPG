@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
     <radialGradient id="gInh" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#f6c453" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#f6c453" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="#0d0a1a" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="crGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -9,14 +9,23 @@
       <stop offset="50%" stop-color="#e8b84b"/>
       <stop offset="100%" stop-color="#925711"/>
     </linearGradient>
+    <style>
+      .aura { transform-origin: 60px 60px; animation: auraP 2.6s ease-in-out infinite; }
+      .crown-bob { animation: bobC 3s ease-in-out infinite; }
+      .jewel-top { animation: jGlow 1.6s ease-in-out infinite; }
+      .jewel-sub { animation: jGlow 1.6s ease-in-out infinite 0.55s; }
+      @keyframes auraP { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.08); opacity: 1; } }
+      @keyframes bobC { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+      @keyframes jGlow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    </style>
   </defs>
-  <circle cx="60" cy="60" r="54" fill="url(#gInh)"/>
-  <!-- Royal Inheritance Crown -->
-  <path d="M18 82 L26 36 L48 56 L60 24 L72 56 L94 36 L102 82 Z" fill="url(#crGold)" stroke="#fef3c7" stroke-width="2.6" stroke-linejoin="round"/>
-  <rect x="18" y="82" width="84" height="14" rx="5" fill="#1b1433" stroke="#f6c453" stroke-width="2.5"/>
-  <!-- Bloodline Jewels (Parent -> Subclasses) -->
-  <circle cx="60" cy="48" r="7" fill="#2dd4bf" stroke="#fff" stroke-width="1.5"/>
-  <circle cx="38" cy="70" r="5" fill="#f6c453"/>
-  <circle cx="82" cy="70" r="5" fill="#60a5fa"/>
-  <path d="M60 55 L38 65 M60 55 L82 65" stroke="#fef08a" stroke-width="2"/>
+  <circle class="aura" cx="60" cy="60" r="54" fill="url(#gInh)"/>
+  <g class="crown-bob">
+    <path d="M18 82 L26 36 L48 56 L60 24 L72 56 L94 36 L102 82 Z" fill="url(#crGold)" stroke="#fef3c7" stroke-width="2.6" stroke-linejoin="round"/>
+    <rect x="18" y="82" width="84" height="14" rx="5" fill="#1b1433" stroke="#f6c453" stroke-width="2.5"/>
+    <path d="M60 55 L38 65 M60 55 L82 65" stroke="#fef08a" stroke-width="2"/>
+    <circle class="jewel-top" cx="60" cy="48" r="7.5" fill="#2dd4bf" stroke="#fff" stroke-width="1.5"/>
+    <circle class="jewel-sub" cx="38" cy="70" r="5.5" fill="#f6c453"/>
+    <circle class="jewel-sub" cx="82" cy="70" r="5.5" fill="#60a5fa"/>
+  </g>
 </svg>

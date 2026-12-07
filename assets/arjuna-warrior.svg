@@ -26,105 +26,96 @@
     </linearGradient>
     <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <style>
+      .ring-spin { transform-origin: 200px 148px; animation: spinRing 28s linear infinite; }
+      .hero-breathe { animation: breathe 3.4s ease-in-out infinite; }
+      .sword-sway { transform-origin: 260px 230px; animation: swordIdle 3.4s ease-in-out infinite; }
+      .blade-rune { animation: runePulse 1.8s ease-in-out infinite; }
+      .spark-1 { animation: sparkRise 3.2s ease-in-out infinite; }
+      .spark-2 { animation: sparkRise 3.8s ease-in-out infinite 1.1s; }
+      .shield-bob { animation: shieldFloat 3.6s ease-in-out infinite 0.5s; }
+      @keyframes spinRing { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes breathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+      @keyframes swordIdle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2.5deg); } }
+      @keyframes runePulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+      @keyframes sparkRise { 0% { transform: translateY(14px); opacity: 0; } 40% { opacity: 0.95; } 100% { transform: translateY(-28px); opacity: 0; } }
+      @keyframes shieldFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    </style>
   </defs>
 
-  <!-- Background Arena Canvas -->
   <rect width="400" height="320" fill="url(#bgGlowA)"/>
 
-  <!-- Subtle Geometric Tactical Grid & Emblem Ring -->
-  <g stroke="#e5a93b" stroke-opacity="0.12" fill="none">
-    <circle cx="200" cy="148" r="118" stroke-width="1.2" stroke-dasharray="6 6"/>
+  <!-- Rotating Golden Tactical Ring -->
+  <g class="ring-spin" stroke="#e5a93b" stroke-opacity="0.18" fill="none">
+    <circle cx="200" cy="148" r="118" stroke-width="1.5" stroke-dasharray="8 6"/>
     <circle cx="200" cy="148" r="92" stroke-width="1"/>
-    <polygon points="200,22 315,148 200,274 85,148" stroke-width="1" stroke-opacity="0.1"/>
+    <polygon points="200,22 315,148 200,274 85,148" stroke-width="1" stroke-opacity="0.14"/>
   </g>
 
-  <!-- Diagonal Pedang Baja (Steel Broadsword behind & right) -->
-  <g transform="translate(260, 26) rotate(28)">
-    <!-- Blade Glow -->
-    <polygon points="24,0 38,24 34,210 14,210 10,24" fill="#e5a93b" opacity="0.22" filter="url(#glowGold)"/>
-    <!-- Steel Blade -->
-    <polygon points="24,4 35,28 32,208 24,208" fill="url(#steelBlade)"/>
-    <polygon points="24,4 13,28 16,208 24,208" fill="#cbd5e1"/>
-    <!-- Fuller Rune Line -->
-    <line x1="24" y1="28" x2="24" y2="190" stroke="#2dd4bf" stroke-width="2" stroke-opacity="0.85"/>
-    <!-- Crossguard -->
-    <polygon points="-2,205 50,205 44,218 4,218" fill="url(#goldArmor)"/>
-    <circle cx="24" cy="211" r="4.5" fill="#2dd4bf"/>
-    <!-- Hilt -->
-    <rect x="19" y="218" width="10" height="32" rx="2" fill="#1e293b" stroke="#e5a93b" stroke-width="1"/>
-    <polygon points="24,262 32,250 16,250" fill="url(#goldArmor)"/>
+  <!-- Pedang Baja with Subtle Ready Sway & Glowing Teal Rune -->
+  <g class="sword-sway">
+    <g transform="translate(260, 26) rotate(28)">
+      <polygon class="blade-rune" points="24,0 38,24 34,210 14,210 10,24" fill="#e5a93b" opacity="0.28" filter="url(#glowGold)"/>
+      <polygon points="24,4 35,28 32,208 24,208" fill="url(#steelBlade)"/>
+      <polygon points="24,4 13,28 16,208 24,208" fill="#cbd5e1"/>
+      <line class="blade-rune" x1="24" y1="28" x2="24" y2="190" stroke="#2dd4bf" stroke-width="2.6" filter="url(#glowGold)"/>
+      <polygon points="-2,205 50,205 44,218 4,218" fill="url(#goldArmor)"/>
+      <circle class="blade-rune" cx="24" cy="211" r="4.8" fill="#2dd4bf"/>
+      <rect x="19" y="218" width="10" height="32" rx="2" fill="#1e293b" stroke="#e5a93b" stroke-width="1"/>
+      <polygon points="24,262 32,250 16,250" fill="url(#goldArmor)"/>
+    </g>
   </g>
 
-  <!-- Flowing Teal Tactical Cape -->
-  <path d="M126 174 C92 212 72 266 64 320 L332 320 C322 266 304 214 272 174 Z" fill="url(#tealCloak)" opacity="0.9"/>
-  <path d="M138 182 L100 320 L152 320 L170 212 Z" fill="#0d4a49" opacity="0.7"/>
+  <!-- Arjuna Breathing Hero Figure -->
+  <g class="hero-breathe">
+    <path d="M126 174 C92 212 72 266 64 320 L332 320 C322 266 304 214 272 174 Z" fill="url(#tealCloak)" opacity="0.9"/>
+    <path d="M138 182 L100 320 L152 320 L170 212 Z" fill="#0d4a49" opacity="0.7"/>
+    <path d="M132 184 L200 164 L268 184 L286 320 L114 320 Z" fill="url(#darkPlate)" stroke="#3b4f6e" stroke-width="1.5"/>
+    <polygon points="200,174 246,198 232,268 200,290 168,268 154,198" fill="#131e30" stroke="url(#goldArmor)" stroke-width="2.5"/>
+    <polygon points="200,192 222,212 200,244 178,212" fill="url(#goldArmor)" opacity="0.9"/>
+    <polygon class="blade-rune" points="200,202 211,213 200,228 189,213" fill="#2dd4bf" filter="url(#glowGold)"/>
+    <line x1="200" y1="244" x2="200" y2="288" stroke="#e5a93b" stroke-width="2"/>
 
-  <!-- Armored Torso & Breastplate -->
-  <path d="M132 184 L200 164 L268 184 L286 320 L114 320 Z" fill="url(#darkPlate)" stroke="#3b4f6e" stroke-width="1.5"/>
-  <!-- Gold Chest Filigree (Wayang Kawung motif) -->
-  <polygon points="200,174 246,198 232,268 200,290 168,268 154,198" fill="#131e30" stroke="url(#goldArmor)" stroke-width="2.5"/>
-  <polygon points="200,192 222,212 200,244 178,212" fill="url(#goldArmor)" opacity="0.9"/>
-  <polygon points="200,202 211,213 200,228 189,213" fill="#2dd4bf" filter="url(#glowGold)"/>
-  <line x1="200" y1="244" x2="200" y2="288" stroke="#e5a93b" stroke-width="2"/>
-
-  <!-- Heavy Armored Pauldrons (Armor: 10) -->
-  <g>
     <path d="M104 190 C112 162 142 152 166 164 L154 212 C130 218 108 208 104 190 Z" fill="url(#goldArmor)" stroke="#fef08a" stroke-width="1"/>
     <path d="M114 194 C124 178 144 173 160 180 L152 204 C134 208 120 202 114 194 Z" fill="#131e30"/>
     <path d="M296 190 C288 162 258 152 234 164 L246 212 C270 218 292 208 296 190 Z" fill="url(#goldArmor)" stroke="#fef08a" stroke-width="1"/>
     <path d="M286 194 C276 178 256 173 240 180 L248 204 C266 208 280 202 286 194 Z" fill="#131e30"/>
-  </g>
 
-  <!-- Neck Guard -->
-  <path d="M178 154 L222 154 L230 176 L200 188 L170 176 Z" fill="#182538" stroke="#e5a93b" stroke-width="1.5"/>
+    <path d="M178 154 L222 154 L230 176 L200 188 L170 176 Z" fill="#182538" stroke="#e5a93b" stroke-width="1.5"/>
 
-  <!-- Hero Head & Modern Wayang Crown (Gelung) -->
-  <g>
-    <!-- Hair / Gelung Silhouette -->
     <path d="M164 114 C156 80 174 52 206 48 C236 44 252 68 242 98 C252 84 260 66 248 48 C230 34 190 30 166 56 C150 74 150 102 158 124 Z" fill="#0f172a"/>
-    <!-- Face -->
     <path d="M168 96 C168 74 182 64 200 64 C218 64 232 74 232 96 L228 136 C224 152 212 162 200 164 C188 162 176 152 172 136 Z" fill="#e0b58f"/>
-    <!-- Subtle Face Shadow -->
     <path d="M200 64 C218 64 232 74 232 96 L228 136 C224 152 212 162 200 164 Z" fill="#b9855e" opacity="0.35"/>
-    <!-- Determined Eyes -->
     <polygon points="178,108 193,111 190,115 180,114" fill="#0f172a"/>
     <polygon points="222,108 207,111 210,115 220,114" fill="#0f172a"/>
-    <circle cx="187" cy="112" r="1.6" fill="#2dd4bf"/>
-    <circle cx="213" cy="112" r="1.6" fill="#2dd4bf"/>
-    <!-- Brows -->
+    <circle class="blade-rune" cx="187" cy="112" r="1.9" fill="#2dd4bf"/>
+    <circle class="blade-rune" cx="213" cy="112" r="1.9" fill="#2dd4bf"/>
     <path d="M175 102 L195 106" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
     <path d="M225 102 L205 106" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-    <!-- Nose & Chin line -->
     <path d="M200 112 L198 128 L203 129" fill="none" stroke="#9d6d49" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M191 142 Q200 146 209 142" fill="none" stroke="#7c4f31" stroke-width="2" stroke-linecap="round"/>
 
-    <!-- Javanese Golden Crown / Diadem (Jamang) -->
     <path d="M163 94 L178 66 L200 44 L222 66 L237 94 L224 88 L200 78 L176 88 Z" fill="url(#goldArmor)" stroke="#fef3c7" stroke-width="1.2"/>
-    <polygon points="200,56 207,72 200,82 193,72" fill="#2dd4bf" filter="url(#glowGold)"/>
-    <!-- Side Ear Ornaments (Sumping) -->
+    <polygon class="blade-rune" points="200,56 207,72 200,82 193,72" fill="#2dd4bf" filter="url(#glowGold)"/>
     <path d="M166 106 C154 98 152 118 164 134" fill="none" stroke="url(#goldArmor)" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M234 106 C246 98 248 118 236 134" fill="none" stroke="url(#goldArmor)" stroke-width="3.5" stroke-linecap="round"/>
   </g>
 
-  <!-- Forge Sparks -->
+  <!-- Rising Golden Forge Sparks -->
   <g fill="#f6c453" filter="url(#glowGold)">
-    <circle cx="78" cy="92" r="2.6" opacity="0.9"/>
-    <circle cx="96" cy="64" r="1.8" opacity="0.75"/>
-    <circle cx="330" cy="110" r="2.8" opacity="0.9"/>
-    <circle cx="310" cy="70" r="1.7" opacity="0.8"/>
-    <circle cx="62" cy="192" r="2.1" opacity="0.65"/>
-    <circle cx="348" cy="212" r="2.2" opacity="0.75"/>
+    <circle class="spark-1" cx="78" cy="112" r="2.8"/><circle class="spark-2" cx="96" cy="84" r="2"/>
+    <circle class="spark-1" cx="330" cy="130" r="3"/><circle class="spark-2" cx="310" cy="90" r="2"/>
+    <circle class="spark-2" cx="62" cy="192" r="2.3"/><circle class="spark-1" cx="348" cy="212" r="2.5"/>
   </g>
 
-  <!-- Shield Emblem Bottom Left -->
-  <g transform="translate(38, 224)">
-    <path d="M24 0 L48 10 L44 38 C42 50 32 58 24 62 C16 58 6 50 4 38 L0 10 Z" fill="#111927" stroke="url(#goldArmor)" stroke-width="2.2"/>
-    <path d="M24 11 L36 17 L34 35 C33 43 28 48 24 51 C20 48 15 43 14 35 L12 17 Z" fill="#2dd4bf" opacity="0.22"/>
-    <path d="M24 16 L24 46 M14 26 L34 26" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Levitating Armor Shield Emblem -->
+  <g class="shield-bob">
+    <g transform="translate(38, 224)">
+      <path d="M24 0 L48 10 L44 38 C42 50 32 58 24 62 C16 58 6 50 4 38 L0 10 Z" fill="#111927" stroke="url(#goldArmor)" stroke-width="2.2"/>
+      <path d="M24 11 L36 17 L34 35 C33 43 28 48 24 51 C20 48 15 43 14 35 L12 17 Z" fill="#2dd4bf" opacity="0.28"/>
+      <path d="M24 16 L24 46 M14 26 L34 26" stroke="#f6c453" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
   </g>
 </svg>

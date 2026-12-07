@@ -19,43 +19,48 @@
       <feGaussianBlur stdDeviation="5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <style>
+      .arch-ring { transform-origin: 200px 152px; animation: spinA 22s linear infinite; }
+      .arch-breathe { animation: brA 3.2s ease-in-out infinite; }
+      .arrow-charge { animation: drawArrow 2.2s ease-in-out infinite; }
+      .arrow-glow { animation: pulseEm 1.4s ease-in-out infinite; }
+      @keyframes spinA { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes brA { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+      @keyframes drawArrow { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-10px); } }
+      @keyframes pulseEm { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    </style>
   </defs>
   <rect width="400" height="320" fill="url(#bgArch)"/>
-  <circle cx="200" cy="152" r="112" fill="none" stroke="#34d399" stroke-opacity="0.2" stroke-dasharray="8 6" stroke-width="1.5"/>
+  <circle class="arch-ring" cx="200" cy="152" r="112" fill="none" stroke="#34d399" stroke-opacity="0.26" stroke-dasharray="10 6" stroke-width="1.6"/>
 
-  <!-- Luminous Energy Bow -->
+  <!-- Charged Energy Bow & Drawing Arrow -->
   <g transform="translate(278, 30)">
     <path d="M0 10 C68 58 68 188 0 240" fill="none" stroke="url(#goldBow)" stroke-width="7" stroke-linecap="round"/>
     <line x1="0" y1="14" x2="0" y2="236" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="4 3"/>
-    <!-- Glowing Energy Arrow -->
-    <line x1="-68" y1="125" x2="72" y2="125" stroke="#34d399" stroke-width="4" filter="url(#glowEm)"/>
-    <polygon points="84,125 60,114 66,125 60,136" fill="#fef08a" filter="url(#glowEm)"/>
+    <g class="arrow-charge">
+      <line class="arrow-glow" x1="-68" y1="125" x2="72" y2="125" stroke="#34d399" stroke-width="4.5" filter="url(#glowEm)"/>
+      <polygon class="arrow-glow" points="86,125 60,113 66,125 60,137" fill="#fef08a" filter="url(#glowEm)"/>
+    </g>
   </g>
 
-  <!-- Quiver Behind Shoulder -->
-  <g transform="translate(108, 128) rotate(-24)">
-    <rect x="0" y="0" width="26" height="90" rx="5" fill="#3f2718" stroke="#e5a93b" stroke-width="1.8"/>
-    <polygon points="6,-18 12,0 0,0" fill="#34d399"/>
-    <polygon points="18,-22 24,0 12,0" fill="#fde047"/>
+  <g class="arch-breathe">
+    <g transform="translate(108, 128) rotate(-24)">
+      <rect x="0" y="0" width="26" height="90" rx="5" fill="#3f2718" stroke="#e5a93b" stroke-width="1.8"/>
+      <polygon points="6,-18 12,0 0,0" fill="#34d399"/>
+      <polygon points="18,-22 24,0 12,0" fill="#fde047"/>
+    </g>
+    <path d="M126 178 C96 218 78 268 70 320 L318 320 C306 266 286 214 256 178 Z" fill="url(#emeraldCloak)" stroke="#34d399" stroke-opacity="0.4" stroke-width="1.5"/>
+    <path d="M150 180 L200 208 L250 180 L264 320 L136 320 Z" fill="#131e2c" stroke="url(#goldBow)" stroke-width="2"/>
+    <path d="M156 190 L246 278" stroke="#e5a93b" stroke-width="6" stroke-linecap="round"/>
+    <circle class="arrow-glow" cx="200" cy="234" r="10" fill="#34d399" stroke="#fef08a" stroke-width="2" filter="url(#glowEm)"/>
+    <path d="M154 114 C150 66 172 42 200 40 C228 42 250 66 246 114 L254 172 L146 172 Z" fill="#0d3d3b" stroke="#34d399" stroke-width="1.6"/>
+    <path d="M170 98 C170 76 184 68 200 68 C216 68 230 76 230 98 L226 138 C222 152 212 162 200 164 C188 162 178 152 174 138 Z" fill="#dfb38c"/>
+    <path d="M172 128 Q200 140 228 128 L225 152 Q200 166 175 152 Z" fill="#0f292e" stroke="#e5a93b" stroke-width="1.2"/>
+    <polygon points="179,108 194,111 191,115 181,114" fill="#0f172a"/>
+    <polygon points="221,108 206,111 209,115 219,114" fill="#0f172a"/>
+    <circle class="arrow-glow" cx="187" cy="112" r="2.2" fill="#34d399"/>
+    <circle class="arrow-glow" cx="213" cy="112" r="2.2" fill="#34d399"/>
+    <path d="M168 92 Q200 80 232 92" fill="none" stroke="url(#goldBow)" stroke-width="5"/>
+    <polygon class="arrow-glow" points="200,78 207,88 200,96 193,88" fill="#34d399" filter="url(#glowEm)"/>
   </g>
-
-  <!-- Ranger Cloak & Hooded Shoulders -->
-  <path d="M126 178 C96 218 78 268 70 320 L318 320 C306 266 286 214 256 178 Z" fill="url(#emeraldCloak)" stroke="#34d399" stroke-opacity="0.4" stroke-width="1.5"/>
-  <path d="M150 180 L200 208 L250 180 L264 320 L136 320 Z" fill="#131e2c" stroke="url(#goldBow)" stroke-width="2"/>
-  <path d="M156 190 L246 278" stroke="#e5a93b" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="200" cy="234" r="10" fill="#34d399" stroke="#fef08a" stroke-width="2" filter="url(#glowEm)"/>
-
-  <!-- Head & Hood Silhouette -->
-  <path d="M154 114 C150 66 172 42 200 40 C228 42 250 66 246 114 L254 172 L146 172 Z" fill="#0d3d3b" stroke="#34d399" stroke-width="1.6"/>
-  <path d="M170 98 C170 76 184 68 200 68 C216 68 230 76 230 98 L226 138 C222 152 212 162 200 164 C188 162 178 152 174 138 Z" fill="#dfb38c"/>
-  <!-- Mask / Scarf -->
-  <path d="M172 128 Q200 140 228 128 L225 152 Q200 166 175 152 Z" fill="#0f292e" stroke="#e5a93b" stroke-width="1.2"/>
-  <!-- Sharp Eyes -->
-  <polygon points="179,108 194,111 191,115 181,114" fill="#0f172a"/>
-  <polygon points="221,108 206,111 209,115 219,114" fill="#0f172a"/>
-  <circle cx="187" cy="112" r="2" fill="#34d399"/>
-  <circle cx="213" cy="112" r="2" fill="#34d399"/>
-  <!-- Gold Headband Gem -->
-  <path d="M168 92 Q200 80 232 92" fill="none" stroke="url(#goldBow)" stroke-width="5"/>
-  <polygon points="200,78 207,88 200,96 193,88" fill="#34d399" filter="url(#glowEm)"/>
 </svg>

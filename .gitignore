@@ -1,0 +1,12 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local deploy caches
+.vercel/
+.netlify/
+node_modules/
+*.log

@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Pembelajaran Interaktif OOP — Proyek Gim RPG | SMK Negeri 2 Surakarta</title>
+  <meta name="description" content="Media pembelajaran interaktif Pemrograman Berorientasi Objek (OOP) Java melalui proyek mini sistem karakter gim RPG (Arjuna Warrior vs Srikandi Mage) untuk Kelas X PPLG / Fase E SMK Negeri 2 Surakarta." />
+  <meta name="author" content="Varrel Ferryanto (NIM K3524069) — SMK Negeri 2 Surakarta" />
+  <meta name="theme-color" content="#0b111a" />
+  <meta property="og:title" content="OOP RPG Workbench — Media Pembelajaran Interaktif PPLG Kelas X" />
+  <meta property="og:description" content="Belajar Class, Object, Enkapsulasi, Pewarisan, Polimorfisme, & Abstraksi Java lewat simulator RPG Arjuna vs Srikandi, LKPD digital, dan evaluasi KKTP otomatis." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ================= TOP IDE WORKBENCH BAR ================= -->
+  <header class="ide-topbar">
+    <div class="topbar-left">
+      <button id="btn-sidebar-toggle" class="btn-icon" aria-label="Buka/Tutup Menu Modul" title="Buka/Tutup Explorer">
+        ☰
+      </button>
+      <div class="brand-lockup">
+        <div class="brand-mark">{ }</div>
+        <div class="brand-text">
+          <span class="brand-title">OOP RPG Workbench — PPLG Kelas X</span>
+          <span class="brand-sub">package com.smkn2surakarta.pplg.rpg;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <!-- Role Switcher -->
+      <div class="role-switch" role="group" aria-label="Pilih Mode Pengguna">
+        <button class="role-btn active" data-role="siswa" title="Tampilan eksplorasi & praktikum siswa">
+          <span>👨‍💻</span> <span class="hide-sm">Mode Siswa</span>
+        </button>
+        <button class="role-btn" data-role="guru" title="Tampilkan panduan guru, kunci jawaban & kalkulator rubrik">
+          <span>🎓</span> <span class="hide-sm">Mode Guru</span>
+        </button>
+      </div>
+
+      <!-- 4 JP PjBL Timer Pill -->
+      <button id="btn-timer-toggle" class="topbar-pill" title="Timer Alokasi 4 JP (180 Menit)">
+        <span>⏱</span>
+        <span id="topbar-timer-val" class="mono-val">20:00</span>
+      </button>
+
+      <!-- Projector Presentation Mode -->
+      <button id="btn-projector-toggle" class="topbar-pill" title="Mode Presentasi Proyektor / Smart TV (Tekan P)">
+        <span>📽</span>
+        <span class="hide-sm">Proyektor</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= TIMER POPOVER (4 JP = 180 MENIT) ================= -->
+  <aside id="timer-popover" class="timer-popover" aria-label="Pengatur Waktu 4 JP PjBL">
+    <div class="panel-header" style="margin-bottom: 6px;">
+      <strong style="font-size: 0.9rem;">⏱ Timer Sintak PjBL (4 JP = 180m)</strong>
+      <button id="btn-timer-close" class="btn-icon" style="width: 26px; height: 26px;">✕</button>
+    </div>
+    <p id="timer-active-desc" style="font-size: 0.76rem; color: var(--text-secondary);">Pendahuluan: Salam, Diagnostik &amp; Pemantik</p>
+    <div id="timer-display" class="timer-clock-display">20:00</div>
+    <div id="timer-phase-list" class="timer-phase-list"></div>
+    <div style="display: flex; gap: 8px;">
+      <button id="btn-timer-start" class="btn btn-primary btn-sm" style="flex: 1;">▶ Mulai</button>
+      <button id="btn-timer-reset" class="btn btn-sm">↺ Reset</button>
+    </div>
+  </aside>
+
+  <!-- ================= SIDEBAR BACKDROP (MOBILE) ================= -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <!-- ================= WORKSPACE SHELL ================= -->
+  <div class="ide-workspace">
+
+    <!-- LEFT PROJECT EXPLORER SIDEBAR -->
+    <aside id="ide-sidebar" class="ide-sidebar" aria-label="Navigasi Modul Pembelajaran">
+      <div class="sidebar-header">
+        <span class="sidebar-label">EXPLORER • MODUL AJAR</span>
+        <span class="badge badge-gold" style="padding: 2px 7px; font-size: 0.66rem;">Fase E</span>
+      </div>
+      <div class="package-root">
+        <span>📁</span>
+        <span>src/com.smkn2surakarta.pplg.rpg</span>
+      </div>
+
+      <nav id="nav-tree" class="nav-tree"></nav>
+
+      <div class="sidebar-footer">
+        <div class="progress-row">
+          <span>Progres Eksplorasi</span>
+          <strong id="sidebar-progress-text" style="font-family: var(--font-mono); color: var(--accent-teal);">1 / 8 (13%)</strong>
+        </div>
+        <div class="progress-track">
+          <div id="sidebar-progress-bar" class="progress-fill"></div>
+        </div>
+        <div class="learning-style-badge">
+          <span>Gaya Belajar:</span>
+          <strong id="sidebar-style-label">Belum dipilih</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT VIEWPORT -->
+    <main class="ide-main">
+      <div class="module-container">
+
+        <!-- ================================================================
+             MODUL 01: BERANDA & PEMANTIK (Pendahuluan — 20 Menit)
+             ================================================================ -->
+        <section id="mod-beranda" class="module-section active">
+          <div class="stack">
+            <!-- Hero Banner -->
+            <div class="hero-banner">
+              <div class="hero-grid">
+                <div>
+                  <div class="eyebrow-row">
+                    <span class="badge badge-teal">KURIKULUM MERDEKA</span>
+                    <span class="badge badge-gold">FASE E • KELAS X PPLG</span>
+                    <span class="badge">4 JP (180 Menit) • PjBL</span>
+                  </div>
+                  <h1 class="hero-title">
+                    Pengenalan &amp; Penerapan Konsep
+                    <span class="highlight-teal">Pemrograman Berorientasi Objek</span>
+                    via <span class="highlight-gold">Proyek Gim RPG</span>
+                  </h1>
+                  <p class="section-lead" style="margin-top: 10px;">
+                    Media pembelajaran interaktif berbasis laboratorium untuk mempelajari
+                    <strong>Class, Object, Enkapsulasi, Pewarisan, Polimorfisme,</strong> dan <strong>Abstraksi</strong>
+                    menggunakan studi kasus purwarupa pertarungan <strong>Arjuna (Warrior)</strong> vs <strong>Srikandi (Mage)</strong> di Java.
+                  </p>
+
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                    <button class="btn btn-primary" data-jump="konsep">Mulai Materi Konsep OOP →</button>
+                    <button class="btn btn-gold" data-jump="simulator">⚔ Buka Arena Simulator RPG</button>
+                    <button class="btn" id="btn-hero-diag">📝 Isi Diagnostik Awal</button>
+                  </div>
+
+                  <div class="hero-meta-grid">
+                    <div class="meta-chip">
+                      <small>Satuan Pendidikan</small>
+                      <strong>SMK Negeri 2 Surakarta</strong>
+                    </div>
+                    <div class="meta-chip">
+                      <small>Mata Pelajaran</small>
+                      <strong>Dasar-Dasar PPLG (Genap 2026/2027)</strong>
+                    </div>
+                    <div class="meta-chip">
+                      <small>Penyusun Modul</small>
+                      <strong>Varrel Ferryanto (NIM K3524069)</strong>
+                    </div>
+                    <div class="meta-chip">
+                      <small>Dosen Pembimbing</small>
+                      <strong>Dr. Aris Budianto, S.T., M.Eng.</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Hero Preview Stage -->
+                <div class="hero-duo-stage">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="badge badge-gold">PROYEK MINI LAB</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted);">RPG_OOP_KelompokX</span>
+                  </div>
+                  <div class="duo-portraits">
+                    <div class="mini-hero-card warrior">
+                      <img src="assets/arjuna-warrior.svg" alt="Arjuna — Warrior" />
+                      <div class="mini-hero-info">
+                        <strong style="color: var(--accent-gold-bright);">Arjuna</strong>
+                        <span>Warrior extends Karakter</span>
+                      </div>
+                    </div>
+                    <div class="mini-hero-card mage">
+                      <img src="assets/srikandi-mage.svg" alt="Srikandi — Mage" />
+                      <div class="mini-hero-info">
+                        <strong style="color: var(--accent-cobalt);">Srikandi</strong>
+                        <span>Mage extends Karakter</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="panel-subtle" style="padding: 10px 12px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-teal);">
+                    Karakter p1 = new Warrior("Arjuna", 100, 15, 10);<br/>
+                    Karakter p2 = new Mage("Srikandi", 80, 12, 20);
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Teacher Guide Callout (Visible only in Mode Guru) -->
+            <div class="teacher-only teacher-callout">
+              <div class="teacher-callout-header">🎓 CATATAN GURU — PENDAHULUAN (20 MENIT)</div>
+              <p style="font-size: 0.86rem; color: var(--text-primary);">
+                1) Salam, doa, presensi, &amp; pastikan IDE Java (IntelliJ / VS Code / NetBeans / Eclipse + JDK) siap di komputer lab.<br/>
+                2) Arahkan siswa mengerjakan <strong>Asesmen Diagnostik Cepat (5 menit)</strong> dan memilih <strong>Ceklis Gaya Belajar</strong> di bawah.<br/>
+                3) Klik tombol <strong>Proyektor</strong> di kanan atas untuk menayangkan <strong>Tujuan Pembelajaran</strong> &amp; <strong>3 Pertanyaan Pemantik</strong> guna membuka diskusi kelas (visual &amp; auditori).
+              </p>
+            </div>
+
+            <!-- CP, TP, Pemahaman Bermakna -->
+            <div class="grid-asymmetric">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🎯 Capaian &amp; Tujuan Pembelajaran</h2>
+                  <span class="badge badge-teal">Elemen OOP</span>
+                </div>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 14px; padding: 12px; border-radius: 8px; background: var(--bg-inset); border-left: 3px solid var(--accent-teal);">
+                  <strong style="color: var(--text-primary);">Capaian Pembelajaran (Fase E):</strong>
+                  Peserta didik mampu melakukan pemrograman berorientasi objek dengan menerapkan <em>class, object, method,</em> dan <em>package</em>, membedakan berbagai macam <em>access modifier</em>, serta menunjukkan <em>enkapsulasi, interface, pewarisan (inheritance),</em> dan <em>polimorfisme (polymorphism)</em> pada proyek pengembangan perangkat lunak sederhana.
+                </p>
+                <ol style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--text-secondary);">
+                  <li>Memahami cara kerja Pemrograman Berorientasi Objek (OOP) serta membedakannya dengan pemrograman terstruktur.</li>
+                  <li>Menerapkan struktur <code>package</code>, <code>class</code>, <code>object</code>, <code>attribute</code>, <code>constructor</code>, dan <code>method</code> ke dalam kode program.</li>
+                  <li>Membedakan fungsi tiap <code>access modifier</code> dan menerapkannya dalam prinsip enkapsulasi (<em>encapsulation</em>).</li>
+                  <li>Menerapkan konsep pewarisan (<em>inheritance</em>), <code>interface</code>, dan polimorfisme (<em>polymorphism</em>) dalam proyek mini konsol berbasis OOP secara berkelompok.</li>
+                </ol>
+              </div>
+
+              <div class="stack" style="gap: 16px;">
+                <div class="panel">
+                  <h2 class="panel-title" style="margin-bottom: 10px;">💡 Pemahaman Bermakna</h2>
+                  <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                    Pemrograman Berorientasi Objek membantu programmer memetakan komponen aplikasi maupun gim layaknya benda nyata yang memiliki sifat dan aksi sendiri. Dengan pendekatan ini, kode program menjadi lebih tertata, mudah dibagi ke beberapa anggota tim, aman dari perubahan data tidak disengaja, serta mudah dikembangkan kembali tanpa menulis ulang dari awal.
+                  </p>
+                </div>
+                <div class="panel">
+                  <h2 class="panel-title" style="margin-bottom: 10px;">🧭 Profil Pelajar Pancasila &amp; Lulusan</h2>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <strong style="font-size: 0.82rem; color: var(--accent-teal);">1. Bernalar Kritis</strong>
+                      <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 3px;">Analisis masalah, debugging galat, &amp; solusi OOP logis.</p>
+                    </div>
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <strong style="font-size: 0.82rem; color: var(--accent-gold-bright);">2. Kreatif</strong>
+                      <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 3px;">Merancang purwarupa gim &amp; kelas kreasi orisinal.</p>
+                    </div>
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <strong style="font-size: 0.82rem; color: var(--accent-cobalt);">3. Bergotong Royong</strong>
+                      <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 3px;">Kolaborasi tim lab 3–4 siswa &amp; saling bantu teknis.</p>
+                    </div>
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <strong style="font-size: 0.82rem; color: var(--accent-violet);">4. Komunikasi Efektif</strong>
+                      <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 3px;">Demo alur antar kelas &amp; dokumentasi kode lugas.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6 Sintak PjBL -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">🗺 Alur 6 Sintak Project-Based Learning (1 Pertemuan • 180 Menit)</h2>
+                <span class="badge">Klik sintak untuk loncat ke modul</span>
+              </div>
+              <div id="pjbl-timeline" class="pjbl-timeline"></div>
+            </div>
+
+            <!-- 3 Pertanyaan Pemantik -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">🔥 Pertanyaan Pemantik Diskusi Kelas</h2>
+                <span class="badge badge-gold">Apersepsi Awal</span>
+              </div>
+              <div id="pemantik-grid" class="grid-3"></div>
+            </div>
+
+            <!-- Asesmen Diagnostik Awal & Gaya Belajar (Lampiran B.1) -->
+            <div id="diagnostik-section" class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">🧪 Asesmen Diagnostik Awal &amp; Ceklis Gaya Belajar</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Lampiran B.1 — Cek prasyarat pemrograman terstruktur (5 menit) &amp; pemetaan pembelajaran berdiferensiasi.
+                  </p>
+                </div>
+                <span class="badge badge-cobalt">Prasyarat</span>
+              </div>
+
+              <!-- Ceklis Gaya Belajar -->
+              <div class="panel-subtle" style="margin-bottom: 18px;">
+                <strong style="font-size: 0.86rem; display: block; margin-bottom: 10px;">Ceklis Singkat Gaya Belajar Siswa (Pilih yang paling sesuai denganmu):</strong>
+                <div class="grid-3" style="gap: 10px;">
+                  <button class="quiz-opt style-choice" data-style="Visual">
+                    <span>👁️</span>
+                    <div><strong>Visual</strong><br/><small style="color: var(--text-muted);">Lebih cepat paham lewat diagram kelas &amp; ilustrasi</small></div>
+                  </button>
+                  <button class="quiz-opt style-choice" data-style="Auditori">
+                    <span>🎧</span>
+                    <div><strong>Auditori</strong><br/><small style="color: var(--text-muted);">Lebih cepat paham lewat penjelasan lisan &amp; diskusi</small></div>
+                  </button>
+                  <button class="quiz-opt style-choice" data-style="Kinestetik">
+                    <span>⌨️</span>
+                    <div><strong>Kinestetik</strong><br/><small style="color: var(--text-muted);">Lebih cepat paham lewat praktik coding langsung</small></div>
+                  </button>
+                </div>
+                <div id="style-recommendation" class="feedback-box info" style="margin-top: 10px;"></div>
+              </div>
+
+              <!-- 5 Soal Diagnostik -->
+              <div id="diagnostic-quiz-list" class="stack" style="gap: 12px;"></div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px;">
+                <div style="display: flex; gap: 10px;">
+                  <button id="btn-check-diag" class="btn btn-primary">✓ Periksa Jawaban Diagnostik</button>
+                  <button id="btn-reset-diag" class="btn btn-sm">↺ Ulangi</button>
+                </div>
+                <div id="diag-score-output" style="font-family: var(--font-mono); font-size: 0.88rem; color: var(--accent-gold-bright);"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 02: KONSEP DASAR OOP (Fase 1A PjBL)
+             ================================================================ -->
+        <section id="mod-konsep" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-teal">FASE 1A PJBL • PENGUATAN KONSEP</span>
+                <span class="badge">Materi Pokok 1 &amp; 2</span>
+              </div>
+              <h1>Paradigma &amp; Struktur Dasar OOP</h1>
+              <p class="section-lead">
+                Memahami mengapa pengembangan gim &amp; perangkat lunak modern beralih dari pemrograman terstruktur menuju Pemrograman Berorientasi Objek, serta membedah 6 elemen fundamental OOP di Java.
+              </p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- Perbandingan Kode Terstruktur vs OOP -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">⚖️ Perbandingan Paradigma: Terstruktur vs OOP</h2>
+                <span class="badge badge-gold">Studi Kasus Gim RPG</span>
+              </div>
+              <div class="grid-2">
+                <div class="code-window">
+                  <div class="code-window-bar">
+                    <div class="window-dots"><i></i><i></i><i></i></div>
+                    <span class="code-filename" style="color: #fda4af;">❌ Cara_Terstruktur_Rumit.java</span>
+                    <span class="badge badge-crimson" style="padding: 2px 7px; font-size: 0.66rem;">Rentan Bug</span>
+                  </div>
+                  <div id="code-compare-proc" class="code-body"></div>
+                </div>
+
+                <div class="code-window">
+                  <div class="code-window-bar">
+                    <div class="window-dots"><i></i><i></i><i></i></div>
+                    <span class="code-filename" style="color: var(--accent-teal);">✅ Cara_OOP_Rapi.java</span>
+                    <span class="badge badge-emerald" style="padding: 2px 7px; font-size: 0.66rem;">Modular &amp; Aman</span>
+                  </div>
+                  <div id="code-compare-oop" class="code-body"></div>
+                </div>
+              </div>
+
+              <!-- Tabel Resmi Perbandingan (Pages 16-17) -->
+              <div class="data-table-wrap" style="margin-top: 18px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Aspek Pembanding</th>
+                      <th>Pemrograman Terstruktur (Prosedural)</th>
+                      <th>Pemrograman Berorientasi Objek (OOP)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Fokus Utama</strong></td>
+                      <td>Urutan proses / fungsi (algoritma langkah demi langkah).</td>
+                      <td>Objek yang membungkus data (atribut) dan perilaku (method).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Keamanan Data</strong></td>
+                      <td>Data cenderung terbuka (variabel global mudah berubah tidak sengaja).</td>
+                      <td>Data terlindungi lewat hak akses <code>private</code> dan enkapsulasi.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Penggunaan Ulang Kode</strong></td>
+                      <td>Terbatas pada pemanggilan fungsi; sering terjadi duplikasi struktur data.</td>
+                      <td>Tinggi, melalui pewarisan (<em>inheritance</em>) dan polimorfisme.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Cocok Untuk</strong></td>
+                      <td>Program kecil, skrip utilitas sederhana, perhitungan linier.</td>
+                      <td>Aplikasi skala menengah–besar, sistem informasi, dan pengembangan gim.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Interactive Blueprint Factory (Analogi Denah Rumah vs Rumah Jadi) -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">🏭 Lab Interaktif: Class (Cetak Biru) → Object (Wujud Nyata)</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Seperti <strong>1 Denah Rumah (Class)</strong> yang dapat dibangun menjadi banyak <strong>Rumah Jadi (Object)</strong> dengan warna &amp; ukuran berbeda — coba cetak objek karaktermu dengan kata kunci <code>new</code>!
+                  </p>
+                </div>
+                <button id="btn-clear-objects" class="btn btn-sm">↺ Kosongkan Memori</button>
+              </div>
+
+              <div class="blueprint-factory">
+                <div class="blueprint-card">
+                  <div class="eyebrow-row" style="margin-bottom: 8px;">
+                    <span class="badge badge-teal">BLUEPRINT / CLASS</span>
+                  </div>
+                  <h3 style="font-family: var(--font-mono); font-size: 1rem; color: var(--accent-teal); margin-bottom: 10px;">
+                    public class Karakter
+                  </h3>
+                  <div class="stack" style="gap: 10px;">
+                    <div>
+                      <label style="font-size: 0.76rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">String nama</label>
+                      <input id="obj-input-nama" class="form-input" type="text" value="Gatotkaca" placeholder="Nama Karakter..." />
+                    </div>
+                    <div class="grid-2" style="gap: 8px;">
+                      <div>
+                        <label style="font-size: 0.76rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">int hp</label>
+                        <input id="obj-input-hp" class="form-input" type="number" value="120" />
+                      </div>
+                      <div>
+                        <label style="font-size: 0.76rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">int attackPower</label>
+                        <input id="obj-input-atk" class="form-input" type="number" value="18" />
+                      </div>
+                    </div>
+                    <div>
+                      <label style="font-size: 0.76rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Tipe Kelas</label>
+                      <select id="obj-input-role" class="form-select">
+                        <option value="Warrior">Warrior (Armor + Pedang)</option>
+                        <option value="Mage">Mage (Mana + Bola Api)</option>
+                        <option value="Archer">Archer (Kreasi Panah)</option>
+                        <option value="Karakter">Karakter (Induk Dasar)</option>
+                      </select>
+                    </div>
+                    <button id="btn-spawn-object" class="btn btn-gold" style="width: 100%;">+ Instansiasi Object (new)</button>
+                    <small style="font-size: 0.73rem; color: var(--text-muted); font-family: var(--font-mono);">
+                      Tip: Coba masukkan HP negatif (misal -50) untuk melihat validasi constructor setHp(hp)!
+                    </small>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-gold-bright);">
+                      HEAP MEMORY — OBJECT INSTANCES (<span id="instance-count">2</span> aktif)
+                    </span>
+                    <span class="badge">Setiap object punya data mandiri</span>
+                  </div>
+                  <div id="instance-deck" class="instance-deck"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6 Konsep Dasar OOP Interactive Anatomy -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">🔬 Anatomi 6 Struktur Dasar OOP pada <code>Karakter.java</code></h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Klik tiap komponen di kiri untuk menyoroti baris kode aslinya di editor Java sebelah kanan.
+                  </p>
+                </div>
+              </div>
+              <div class="grid-asymmetric" style="align-items: start;">
+                <div id="anatomy-list" class="anatomy-list"></div>
+                <div class="code-window">
+                  <div class="code-window-bar">
+                    <div class="window-dots"><i></i><i></i><i></i></div>
+                    <span class="code-filename">Karakter.java — Inspeksi Struktur</span>
+                    <button class="btn btn-sm" id="btn-copy-anatomy">📋 Salin</button>
+                  </div>
+                  <div id="anatomy-code-view" class="code-body"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 03: 4 PILAR OOP & HAK AKSES (Fase 1B PjBL)
+             ================================================================ -->
+        <section id="mod-pilar" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-violet">FASE 1B PJBL • EMPAT PILAR OOP</span>
+                <span class="badge">Materi Pokok 3, 4 &amp; 5</span>
+              </div>
+              <h1>Empat Pilar OOP &amp; Hak Akses (Access Modifier)</h1>
+              <p class="section-lead">
+                Eksplorasi diagram kelas proyek RPG, bedah mekanisme <strong>Enkapsulasi, Pewarisan, Polimorfisme, Abstraksi</strong>, dan uji jangkauan tiap <em>access modifier</em> di Java.
+              </p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- Interactive UML Class Diagram -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">📐 Diagram Kelas Interaktif (Class Diagram RPG)</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Klik kotak kelas (<code>Karakter</code>, <code>Warrior</code>, <code>Mage</code>, atau <code>DapatPulih</code>) untuk melihat detail atribut, method, &amp; kode Java-nya.
+                  </p>
+                </div>
+                <span class="badge badge-teal">Visual UML</span>
+              </div>
+
+              <div class="uml-canvas">
+                <svg class="uml-svg" viewBox="0 0 880 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram Kelas OOP RPG Karakter, Warrior, Mage, DapatPulih">
+                  <defs>
+                    <marker id="inheritArrow" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+                      <path d="M 1 1 L 12 7 L 1 13 Z" fill="#080d15" stroke="#e5a93b" stroke-width="1.8"/>
+                    </marker>
+                    <marker id="implArrow" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+                      <path d="M 1 1 L 12 7 L 1 13 Z" fill="#080d15" stroke="#2dd4bf" stroke-width="1.8"/>
+                    </marker>
+                  </defs>
+
+                  <!-- Inheritance Connector Lines -->
+                  <path d="M 185 215 L 185 180 L 440 180 L 440 156" fill="none" stroke="#e5a93b" stroke-width="2" marker-end="url(#inheritArrow)"/>
+                  <path d="M 440 215 L 440 156" fill="none" stroke="#e5a93b" stroke-width="2" marker-end="url(#inheritArrow)"/>
+                  <path d="M 710 215 L 710 180 L 440 180 L 440 156" fill="none" stroke="#e5a93b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#inheritArrow)"/>
+
+                  <!-- Interface implementation line -->
+                  <path d="M 710 350 L 710 370 L 580 370" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="5 4"/>
+
+                  <!-- Labels on arrows -->
+                  <text x="278" y="172" fill="#e5a93b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">extends</text>
+                  <text x="530" y="172" fill="#9fb0c7" font-family="JetBrains Mono, monospace" font-size="11">(opsional / pengayaan)</text>
+
+                  <!-- SUPERCLASS: KARAKTER -->
+                  <g class="uml-node selected" data-uml="karakter" transform="translate(300, 14)">
+                    <rect class="uml-box" width="280" height="136" rx="10" fill="#111927" stroke="#2dd4bf" stroke-width="2"/>
+                    <rect width="280" height="32" rx="10" fill="#13383b"/>
+                    <rect y="20" width="280" height="12" fill="#13383b"/>
+                    <text x="140" y="21" text-anchor="middle" fill="#2dd4bf" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700">Class : Karakter (Superclass)</text>
+                    <line x1="0" y1="32" x2="280" y2="32" stroke="#2dd4bf" stroke-opacity="0.4"/>
+                    <text x="14" y="52" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="11.5">- nama : String (private)</text>
+                    <text x="14" y="69" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="11.5">- hp : int (private)</text>
+                    <text x="14" y="86" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="11.5">- attackPower : int (private)</text>
+                    <line x1="0" y1="96" x2="280" y2="96" stroke="#334155"/>
+                    <text x="14" y="114" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ setHp(int) &amp; getter()</text>
+                    <text x="14" y="129" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ serang(Karakter) | tampilkanStatus()</text>
+                  </g>
+
+                  <!-- SUBCLASS: WARRIOR -->
+                  <g class="uml-node" data-uml="warrior" transform="translate(45, 215)">
+                    <rect class="uml-box" width="265" height="145" rx="10" fill="#111927" stroke="#e5a93b" stroke-width="1.8"/>
+                    <rect width="265" height="32" rx="10" fill="#322512"/>
+                    <rect y="20" width="265" height="12" fill="#322512"/>
+                    <text x="132" y="21" text-anchor="middle" fill="#f6c453" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700">Warrior extends Karakter</text>
+                    <line x1="0" y1="32" x2="265" y2="32" stroke="#e5a93b" stroke-opacity="0.4"/>
+                    <text x="14" y="54" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="11.5">- armor : int (private)</text>
+                    <line x1="0" y1="68" x2="265" y2="68" stroke="#334155"/>
+                    <text x="14" y="88" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ Warrior(..., int armor)</text>
+                    <text x="14" y="106" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ getArmor() : int</text>
+                    <text x="14" y="126" fill="#e5a93b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">@Override + serang(target)</text>
+                    <text x="14" y="140" fill="#9fb0c7" font-family="JetBrains Mono, monospace" font-size="10">Pedang Baja: attackPower + 5</text>
+                  </g>
+
+                  <!-- SUBCLASS: MAGE -->
+                  <g class="uml-node" data-uml="mage" transform="translate(328, 215)">
+                    <rect class="uml-box" width="250" height="145" rx="10" fill="#111927" stroke="#60a5fa" stroke-width="1.8"/>
+                    <rect width="250" height="32" rx="10" fill="#162847"/>
+                    <rect y="20" width="250" height="12" fill="#162847"/>
+                    <text x="125" y="21" text-anchor="middle" fill="#93c5fd" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700">Mage extends Karakter</text>
+                    <line x1="0" y1="32" x2="250" y2="32" stroke="#60a5fa" stroke-opacity="0.4"/>
+                    <text x="14" y="54" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="11.5">- mana : int (private)</text>
+                    <line x1="0" y1="68" x2="250" y2="68" stroke="#334155"/>
+                    <text x="14" y="88" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ Mage(..., int mana)</text>
+                    <text x="14" y="106" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="11">+ getMana() : int</text>
+                    <text x="14" y="126" fill="#e5a93b" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">@Override + serang(target)</text>
+                    <text x="14" y="140" fill="#9fb0c7" font-family="JetBrains Mono, monospace" font-size="10">Bola Api (+15) / super.serang</text>
+                  </g>
+
+                  <!-- INTERFACE & ENRICHMENT -->
+                  <g class="uml-node" data-uml="interface" transform="translate(598, 215)">
+                    <rect class="uml-box" width="242" height="145" rx="10" fill="#111927" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 3"/>
+                    <rect width="242" height="32" rx="10" fill="#231c3d"/>
+                    <rect y="20" width="242" height="12" fill="#231c3d"/>
+                    <text x="121" y="21" text-anchor="middle" fill="#c4b5fd" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">&lt;&lt;interface&gt;&gt; DapatPulih</text>
+                    <line x1="0" y1="32" x2="242" y2="32" stroke="#a78bfa" stroke-opacity="0.4"/>
+                    <text x="14" y="56" fill="#c4b5fd" font-family="JetBrains Mono, monospace" font-size="11">+ heal(int jumlah) : void</text>
+                    <line x1="0" y1="74" x2="242" y2="74" stroke="#334155"/>
+                    <text x="14" y="96" fill="#e2e8f0" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Kelas Kreasi / Pengayaan:</text>
+                    <text x="14" y="116" fill="#2dd4bf" font-family="JetBrains Mono, monospace" font-size="11">• Healer implements DapatPulih</text>
+                    <text x="14" y="134" fill="#9fb0c7" font-family="JetBrains Mono, monospace" font-size="11">• Archer (private anakPanah)</text>
+                  </g>
+                </svg>
+              </div>
+              <div id="uml-inspector-box" class="panel-subtle" style="margin-top: 14px;"></div>
+            </div>
+
+            <!-- 4 Pilar OOP Tabs -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">🏛️ Bedah 4 Pilar Utama Pemrograman Berorientasi Objek</h2>
+              </div>
+              <div class="tab-bar" id="pillar-tabs">
+                <button class="tab-btn active" data-pillar="encapsulation">🔒 1. Enkapsulasi</button>
+                <button class="tab-btn" data-pillar="inheritance">🧬 2. Pewarisan (Inheritance)</button>
+                <button class="tab-btn" data-pillar="polymorphism">🎭 3. Polimorfisme</button>
+                <button class="tab-btn" data-pillar="abstraction">🧩 4. Abstraksi &amp; Interface</button>
+              </div>
+              <div id="pillar-content"></div>
+            </div>
+
+            <!-- Interactive Access Modifier Scope Tester -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">🛡️ Penguji Interaktif Hak Akses (Access Modifier) di Java</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Pilih salah satu <em>access modifier</em> untuk melihat zona mana saja yang boleh mengakses atribut/method tersebut.
+                  </p>
+                </div>
+              </div>
+
+              <div class="tab-bar" id="access-selector" style="border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">
+                <button class="tab-btn active" data-mod="private">private</button>
+                <button class="tab-btn" data-mod="default">(default)</button>
+                <button class="tab-btn" data-mod="protected">protected</button>
+                <button class="tab-btn" data-mod="public">public</button>
+              </div>
+
+              <div id="access-summary-box" class="panel-subtle"></div>
+              <div id="access-zone-grid" class="access-zone-grid"></div>
+
+              <!-- Complete Official Access Modifier Matrix Table (Page 17) -->
+              <div class="data-table-wrap" style="margin-top: 18px;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Access Modifier</th>
+                      <th>Dalam Class Sama</th>
+                      <th>Package Sama</th>
+                      <th>Subclass (Beda Package)</th>
+                      <th>Semua Class</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>public</code></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                    </tr>
+                    <tr>
+                      <td><code>protected</code></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                    </tr>
+                    <tr>
+                      <td><code>(default)</code></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                    </tr>
+                    <tr>
+                      <td><code>private</code></td>
+                      <td><span class="badge badge-emerald">Ya</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                      <td><span class="badge badge-crimson">Tidak</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 04: ARENA SIMULATOR RPG OOP (CROWN JEWEL WORKBENCH)
+             ================================================================ -->
+        <section id="mod-simulator" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-gold">LIVE CODING &amp; SIMULATOR INTERAKTIF</span>
+                <span class="badge badge-teal">com.smkn2surakarta.pplg.rpg</span>
+              </div>
+              <h1>Arena Simulator RPG OOP: Arjuna vs Srikandi</h1>
+              <p class="section-lead">
+                Jalankan simulasi <code>MainGame.java</code> secara langsung! Amati bagaimana satu perintah <code>serang()</code> mengeksekusi baris <code>@Override</code> berbeda secara real-time, uji proteksi <code>private</code>, serta amati fallback <code>super.serang()</code> saat mana Srikandi habis pada Ronde 3.
+              </p>
+            </div>
+          </div>
+
+          <div class="workbench-grid">
+            <!-- LEFT PANE: LIVE JAVA IDE INSPECTOR -->
+            <div class="code-window" style="height: 100%;">
+              <div class="code-window-bar">
+                <div class="window-dots"><i></i><i></i><i></i></div>
+                <span id="sim-active-filename" class="code-filename">com/smkn2surakarta/pplg/rpg/MainGame.java</span>
+                <button id="btn-sim-copy" class="btn btn-sm">📋 Salin File</button>
+              </div>
+              <div class="ide-file-tabs" role="tablist">
+                <button class="ide-file-tab" data-file="Karakter.java">☕ Karakter.java</button>
+                <button class="ide-file-tab" data-file="Warrior.java">⚔ Warrior.java</button>
+                <button class="ide-file-tab" data-file="Mage.java">🔥 Mage.java</button>
+                <button class="ide-file-tab active" data-file="MainGame.java">▶ MainGame.java</button>
+              </div>
+              <div id="sim-code-body" class="code-body" style="max-height: 520px; overflow-y: auto;"></div>
+              <div id="sim-trace-banner" class="trace-banner">
+                Menunggu instruksi — klik "Jalankan Simulasi 3 Ronde" atau coba aksi manual di kanan.
+              </div>
+            </div>
+
+            <!-- RIGHT PANE: TACTICAL ARENA + CONTROLS + CONSOLE -->
+            <div>
+              <div class="arena-stage">
+                <div class="arena-hud-top">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="badge badge-gold" id="sim-round-badge">STATUS AWAL</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);">Polimorfisme Runtime</span>
+                  </div>
+                  <button id="btn-sim-reset" class="btn btn-sm">↺ Reset Arena</button>
+                </div>
+
+                <!-- Two Fighter Cards -->
+                <div class="fighters-grid">
+                  <!-- P1: Arjuna Warrior -->
+                  <div id="fighter-p1" class="fighter-card warrior-card">
+                    <div class="fighter-portrait-wrap">
+                      <img src="assets/arjuna-warrior.svg" alt="Arjuna Warrior" />
+                      <span class="fighter-ref-tag">Karakter p1 = new Warrior()</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <h3 style="font-size: 1.05rem; color: var(--accent-gold-bright);">Arjuna</h3>
+                      <span class="badge badge-gold" style="padding: 2px 7px; font-size: 0.66rem;">ATK 15 (+5)</span>
+                    </div>
+                    <div class="stat-bar-group">
+                      <div>
+                        <div class="stat-label-row">
+                          <span>private int hp</span>
+                          <strong id="p1-hp-text" style="color: var(--accent-emerald);">100 / 100</strong>
+                        </div>
+                        <div class="stat-bar-track">
+                          <div id="p1-hp-bar" class="stat-bar-fill hp" style="width: 100%;"></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="stat-label-row">
+                          <span>private int armor</span>
+                          <strong style="color: var(--accent-gold-bright);">10</strong>
+                        </div>
+                        <div class="stat-bar-track">
+                          <div class="stat-bar-fill armor" style="width: 100%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="p1-dispatch" class="dispatch-pill">Siap: Warrior("Arjuna", 100, 15, 10)</div>
+                  </div>
+
+                  <!-- P2: Srikandi Mage -->
+                  <div id="fighter-p2" class="fighter-card mage-card">
+                    <div class="fighter-portrait-wrap">
+                      <img src="assets/srikandi-mage.svg" alt="Srikandi Mage" />
+                      <span class="fighter-ref-tag">Karakter p2 = new Mage()</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <h3 style="font-size: 1.05rem; color: var(--accent-cobalt);">Srikandi</h3>
+                      <span class="badge badge-cobalt" style="padding: 2px 7px; font-size: 0.66rem;">ATK 12 (+15)</span>
+                    </div>
+                    <div class="stat-bar-group">
+                      <div>
+                        <div class="stat-label-row">
+                          <span>private int hp</span>
+                          <strong id="p2-hp-text" style="color: var(--accent-emerald);">80 / 80</strong>
+                        </div>
+                        <div class="stat-bar-track">
+                          <div id="p2-hp-bar" class="stat-bar-fill hp" style="width: 100%;"></div>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="stat-label-row">
+                          <span>private int mana</span>
+                          <strong id="p2-mana-text" style="color: var(--accent-cobalt);">20 / 20</strong>
+                        </div>
+                        <div class="stat-bar-track">
+                          <div id="p2-mana-bar" class="stat-bar-fill mana" style="width: 100%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div id="p2-dispatch" class="dispatch-pill">Siap: Mage("Srikandi", 80, 12, 20)</div>
+                  </div>
+                </div>
+
+                <!-- Battle Action Controls -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+                  <button id="btn-sim-run-all" class="btn btn-gold" style="flex: 1;">▶ Jalankan Simulasi 3 Ronde</button>
+                  <button id="btn-sim-p1-atk" class="btn btn-sm">⚔ p1.serang(p2)</button>
+                  <button id="btn-sim-p2-atk" class="btn btn-cobalt btn-sm">🔥 p2.serang(p1)</button>
+                </div>
+
+                <!-- Langkah 5: Panel Uji Enkapsulasi -->
+                <div class="encap-lab-box">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong style="font-size: 0.82rem; color: var(--accent-teal); font-family: var(--font-mono);">🛡️ LAB UJI ENKAPSULASI (LANGKAH 5b &amp; 5c)</strong>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                    <button id="btn-test-private" class="btn btn-crimson btn-sm">🚫 Coba p1.hp = -999;</button>
+                    <button id="btn-test-setter-neg" class="btn btn-sm" style="border-color: var(--accent-gold-border); color: var(--accent-gold-bright);">✅ Uji p2.setHp(-50);</button>
+                    <div style="display: inline-flex; gap: 6px; align-items: center; margin-left: auto;">
+                      <input id="custom-hp-input" type="number" class="form-input" value="-25" style="width: 78px; padding: 5px 8px; font-family: var(--font-mono); font-size: 0.78rem;" aria-label="Nilai custom setHp" />
+                      <button id="btn-test-setter-custom" class="btn btn-primary btn-sm">p2.setHp(n)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Console Terminal -->
+              <div class="console-terminal">
+                <div class="console-header">
+                  <span>TERMINAL — Output Konsol Java</span>
+                  <span style="color: var(--accent-emerald);">● Ready</span>
+                </div>
+                <div id="sim-console-output" class="console-output"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="teacher-only teacher-callout">
+            <div class="teacher-callout-header">🎓 PANDUAN LIVE CODING GURU (FASE 1 &amp; 4 PJBL)</div>
+            <p style="font-size: 0.85rem; color: var(--text-primary);">
+              Saat mendemonstrasikan di proyektor: (1) Klik <strong>Jalankan Simulasi 3 Ronde</strong> dan jeda diskusi di Ronde 3 untuk menanyakan mengapa damage Srikandi turun dari -27 HP menjadi -12 HP (karena <code>mana == 0</code> sehingga memanggil <code>super.serang(target)</code>); (2) Klik <strong>Coba p1.hp = -999;</strong> agar siswa melihat langsung mengapa modifier <code>private</code> melindungi data; (3) Klik <strong>Uji p2.setHp(-50);</strong> untuk menunjukkan validasi <code>if (hp &lt; 0)</code> pada setter.
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 05: LKPD PROYEK MINI (Fase 2, 3, 4 & 5 PjBL)
+             ================================================================ -->
+        <section id="mod-lkpd" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-cobalt">FASE 2–5 PJBL • PRAKTIKUM LAB (95 MENIT)</span>
+                <span class="badge">Lampiran A — LKPD</span>
+              </div>
+              <h1>LKPD Proyek Mini: Sistem Karakter Gim RPG</h1>
+              <p class="section-lead">
+                Panduan kerja tim (3–4 peserta didik) untuk merancang tabel kelas, menyusun kode Java di IDE selama 55 menit, menguji enkapsulasi, serta mempersiapkan demo singkat 3–5 menit.
+              </p>
+            </div>
+            <button id="btn-print-lkpd" class="btn">🖨️ Cetak / Simpan PDF LKPD</button>
+          </div>
+
+          <div class="stack">
+            <!-- Identitas Kelompok & Skenario -->
+            <div class="grid-asymmetric">
+              <div class="panel">
+                <h2 class="panel-title" style="margin-bottom: 10px;">📜 1. Skenario Tugas Tim</h2>
+                <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                  Tim kalian diminta membuat purwarupa sistem pertarungan berbasis teks (<em>console</em>) untuk sebuah gim RPG sederhana. Setiap karakter di gim memiliki data dasar berupa <code>nama</code>, <code>hp</code>, dan <code>attackPower</code>. Namun, tiap peran memiliki ciri berbeda: <strong>Warrior</strong> memiliki tambahan perisai (<code>armor</code>) untuk menahan serangan, sedangkan <strong>Mage</strong> memiliki <code>mana</code> untuk melancarkan serangan sihir. Data <code>hp</code> <strong>tidak boleh bernilai negatif (&lt; 0)</strong> dan tidak boleh diubah langsung dari luar kelas tanpa pemeriksaan.
+                </p>
+              </div>
+              <div class="panel">
+                <h2 class="panel-title" style="margin-bottom: 10px;">👥 Identitas Kelompok (Tersimpan Otomatis)</h2>
+                <div class="grid-2" style="gap: 8px; margin-bottom: 8px;">
+                  <input id="lkpd-kelompok" class="form-input" placeholder="Kelompok (misal: Kelompok 2)" />
+                  <input id="lkpd-kelas" class="form-input" placeholder="Kelas (misal: X PPLG 1)" />
+                </div>
+                <textarea id="lkpd-anggota" class="form-textarea" style="min-height: 70px;" placeholder="Daftar Anggota & Peran (Contoh: 1. Budi - Karakter.java, 2. Siti - Warrior.java, 3. Andi - Mage.java, 4. Rina - MainGame.java & Demo)"></textarea>
+              </div>
+            </div>
+
+            <!-- 2. Tabel Perancangan Kelas Interaktif -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">📋 2. Tabel Perancangan Kelas (Diisi Sebelum Menulis Kode — 15 Menit)</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Lengkapi rancangan atribut (beserta access modifier) dan method utama untuk <code>Warrior</code>, <code>Mage</code>, serta kelas kreasi opsional.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button id="btn-fill-design-sample" class="btn btn-sm teacher-only">🎓 Isi Contoh Referensi</button>
+                  <button id="btn-check-design" class="btn btn-primary btn-sm">✓ Cek Kelengkapan</button>
+                </div>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 170px;">Nama Class</th>
+                      <th style="width: 165px;">Hubungan Pewarisan</th>
+                      <th>Atribut (beserta Access Modifier)</th>
+                      <th>Method Utama</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Karakter</code></td>
+                      <td><span class="badge badge-teal">Kelas Induk (Superclass)</span></td>
+                      <td><code>private nama, private hp, private attackPower</code></td>
+                      <td><code>constructor, getter/setter, serang(), tampilkanStatus()</code></td>
+                    </tr>
+                    <tr>
+                      <td><code>Warrior</code></td>
+                      <td><code>extends Karakter</code></td>
+                      <td><input id="design-warrior-attr" class="form-input" placeholder="Contoh: private int armor" /></td>
+                      <td><input id="design-warrior-meth" class="form-input" placeholder="Contoh: constructor super(), getArmor(), @Override serang()" /></td>
+                    </tr>
+                    <tr>
+                      <td><code>Mage</code></td>
+                      <td><code>extends Karakter</code></td>
+                      <td><input id="design-mage-attr" class="form-input" placeholder="Contoh: private int mana" /></td>
+                      <td><input id="design-mage-meth" class="form-input" placeholder="Contoh: constructor super(), getMana(), @Override serang()" /></td>
+                    </tr>
+                    <tr>
+                      <td><code>(Opsional: Kreasi)</code></td>
+                      <td><code>extends Karakter</code></td>
+                      <td><input id="design-kreasi-attr" class="form-input" placeholder="Opsional: Archer → private int jumlahPanah" /></td>
+                      <td><input id="design-kreasi-meth" class="form-input" placeholder="Opsional: @Override serang(), implements DapatPulih" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="design-feedback" class="feedback-box"></div>
+            </div>
+
+            <!-- 3. Panduan Langkah 1-6 (Total 55 Menit) -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">💻 3. Checklist Praktikum IDE (Langkah 1–6 • Target 55 Menit)</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Pastikan tidak ada garis merah (error kompilasi) di IDE sebelum berpindah ke langkah berikutnya.
+                  </p>
+                </div>
+                <span id="lkpd-step-counter" class="badge badge-gold">0 / 6 Langkah Selesai</span>
+              </div>
+              <div id="lkpd-steps-grid" class="grid-2"></div>
+            </div>
+
+            <!-- 4. Pertanyaan Analisis LKPD -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">🔍 4. Pertanyaan Analisis LKPD</h2>
+                <button id="btn-toggle-lkpd-hints" class="btn btn-sm">💡 Tampilkan / Sembunyikan Petunjuk</button>
+              </div>
+              <div class="stack" style="gap: 14px;">
+                <div class="panel-subtle">
+                  <strong style="font-size: 0.88rem;">1. Mengapa pada Langkah 5b, baris <code>p1.hp = -999;</code> ditolak oleh IDE? Jelaskan hubungannya dengan konsep enkapsulasi!</strong>
+                  <textarea id="lkpd-q1" class="form-textarea" style="margin-top: 8px;" placeholder="Tuliskan analisis kelompokmu..."></textarea>
+                  <div class="lkpd-hint feedback-box info">💡 <strong>Pembahasan:</strong> Atribut <code>hp</code> dideklarasikan dengan modifier <code>private</code> di dalam <code>Karakter.java</code> sehingga hanya dapat diakses di dalam class itu sendiri. Inilah inti enkapsulasi: mencegah modifikasi ilegal dari luar dan mewajibkan akses lewat setter bervalidasi <code>setHp()</code>.</div>
+                </div>
+                <div class="panel-subtle">
+                  <strong style="font-size: 0.88rem;">2. Apa yang terjadi jika perintah <code>super(nama, hp, attackPower);</code> di dalam constructor <code>Warrior.java</code> dihapus? Jelaskan alasannya!</strong>
+                  <textarea id="lkpd-q2" class="form-textarea" style="margin-top: 8px;" placeholder="Tuliskan analisis kelompokmu..."></textarea>
+                  <div class="lkpd-hint feedback-box info">💡 <strong>Pembahasan:</strong> Akan terjadi <em>compile error</em>! Karena kelas induk <code>Karakter</code> tidak memiliki constructor kosong (tanpa parameter), Java mewajibkan constructor subclass memanggil <code>super(nama, hp, attackPower)</code> di baris pertama untuk menginisialisasi atribut milik induk.</div>
+                </div>
+                <div class="panel-subtle">
+                  <strong style="font-size: 0.88rem;">3. Mengapa variabel bertipe <code>Karakter</code> (<code>p1</code> dan <code>p2</code>) bisa memanggil versi <code>serang()</code> yang berbeda saat program dijalankan?</strong>
+                  <textarea id="lkpd-q3" class="form-textarea" style="margin-top: 8px;" placeholder="Tuliskan analisis kelompokmu..."></textarea>
+                  <div class="lkpd-hint feedback-box info">💡 <strong>Pembahasan:</strong> Karena konsep <strong>Polimorfisme (Dynamic Method Dispatch)</strong> dan <code>@Override</code>. Saat runtime, Java mengecek wujud objek aslinya di memori (<code>new Warrior</code> vs <code>new Mage</code>), bukan sekadar tipe referensinya (<code>Karakter</code>).</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Rubrik Penilaian Proyek Mini & Kalkulator KKTP -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">📊 5. Rubrik Penilaian Proyek Mini OOP &amp; Kalkulator Nilai Akhir KKTP</h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Pedoman resmi penilaian (Skala 1–4): <strong>Nilai Akhir = (50% Proyek Mini &amp; Demo) + (30% Sumatif Individu) + (20% Observasi Formatif)</strong>.
+                  </p>
+                </div>
+                <span class="badge badge-emerald">KKTP ≥ 75</span>
+              </div>
+
+              <div id="rubric-calculator" class="stack" style="gap: 14px;"></div>
+
+              <div class="score-banner" style="margin-top: 16px;">
+                <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center;">
+                  <div>
+                    <small style="font-family: var(--font-mono); color: var(--text-muted); display: block;">SKOR PROYEK MINI (50%)</small>
+                    <strong id="rubric-project-score" style="font-size: 1.5rem; font-family: var(--font-display); color: var(--accent-teal);">100</strong>
+                  </div>
+                  <div>
+                    <label style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); display: block;">SUMATIF INDIVIDU (30%)</label>
+                    <input id="calc-sumatif" type="number" min="0" max="100" value="85" class="form-input" style="width: 92px; padding: 6px 8px; font-family: var(--font-mono);" />
+                  </div>
+                  <div>
+                    <label style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); display: block;">OBSERVASI FORMATIF (20%)</label>
+                    <input id="calc-formatif" type="number" min="0" max="100" value="85" class="form-input" style="width: 92px; padding: 6px 8px; font-family: var(--font-mono);" />
+                  </div>
+                </div>
+                <div style="text-align: right;">
+                  <small style="font-family: var(--font-mono); color: var(--text-muted); display: block;">NILAI AKHIR PERTEMUAN</small>
+                  <div id="calc-final-score" class="score-big" style="color: var(--accent-gold-bright);">92.5</div>
+                  <span id="calc-kktp-badge" class="badge badge-emerald" style="margin-top: 6px;">Sangat Berkembang → Pengayaan</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 06: EVALUASI SUMATIF & REFLEKSI (Fase 6 & Penutup)
+             ================================================================ -->
+        <section id="mod-evaluasi" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-emerald">FASE 6 PJBL &amp; PENUTUP • 35 MENIT</span>
+                <span class="badge">Lampiran B.3 &amp; Refleksi</span>
+              </div>
+              <h1>Asesmen Sumatif Individu &amp; Refleksi</h1>
+              <p class="section-lead">
+                5 soal studi kasus membaca dan memperbaiki potongan kode OOP (skor maksimal 100, waktu 15 menit) dilanjutkan lembar refleksi diri peserta didik.
+              </p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- 5 Soal Sumatif -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">📝 Evaluasi Sumatif Individu (Studi Kasus OOP — Bobot 100)</h2>
+                <span class="badge badge-gold">Waktu: 15 Menit</span>
+              </div>
+
+              <div id="summative-list" class="stack" style="gap: 16px;"></div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;">
+                <button id="btn-grade-summative" class="btn btn-gold">🏆 Hitung Skor &amp; Status KKTP</button>
+                <button id="btn-reset-summative" class="btn btn-sm">↺ Reset Jawaban</button>
+              </div>
+
+              <div id="summative-result-banner" class="score-banner" style="margin-top: 18px; display: none;">
+                <div>
+                  <small style="font-family: var(--font-mono); color: var(--text-muted);">HASIL EVALUASI SUMATIF INDIVIDU</small>
+                  <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 4px;">
+                    <span id="sum-score-val" class="score-big" style="color: var(--accent-teal);">0</span>
+                    <span style="color: var(--text-muted); font-family: var(--font-mono);">/ 100</span>
+                  </div>
+                  <p id="sum-status-desc" style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 6px;"></p>
+                </div>
+                <div id="sum-action-wrap"></div>
+              </div>
+            </div>
+
+            <!-- Lembar Refleksi Peserta Didik -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">🪞 Lembar Refleksi Peserta Didik</h2>
+                <span class="badge badge-teal">Penutup • 20 Menit</span>
+              </div>
+              <div id="student-reflection-list" class="stack" style="gap: 10px;"></div>
+              <div class="grid-2" style="margin-top: 16px;">
+                <div>
+                  <label style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 6px;">Bagian materi yang paling menarik bagiku:</label>
+                  <textarea id="ref-menarik" class="form-textarea" placeholder="Contoh: Melihat langsung bagaimana @Override membuat Warrior dan Mage menyerang secara berbeda..."></textarea>
+                </div>
+                <div>
+                  <label style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 6px;">Bagian yang masih ingin saya tanyakan / pelajari lagi:</label>
+                  <textarea id="ref-tanya" class="form-textarea" placeholder="Contoh: Penggunaan interface dan abstract class pada proyek yang lebih besar..."></textarea>
+                </div>
+              </div>
+              <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+                <button id="btn-save-reflection" class="btn btn-primary btn-sm">💾 Simpan Refleksi</button>
+              </div>
+            </div>
+
+            <!-- Refleksi Pendidik (Khusus Mode Guru) -->
+            <div class="teacher-only teacher-callout">
+              <div class="teacher-callout-header">🎓 REFLEKSI PENDIDIK (GURU) — BAGIAN H MODUL AJAR</div>
+              <div id="teacher-reflection-list" class="stack" style="gap: 10px; margin-top: 10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 07: PENGAYAAN & REMEDIAL (Lampiran C — Diferensiasi)
+             ================================================================ -->
+        <section id="mod-diferensiasi" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-gold">LAMPIRAN C • TINDAK LANJUT KKTP</span>
+                <span class="badge">Pembelajaran Berdiferensiasi</span>
+              </div>
+              <h1>Program Pengayaan &amp; Remedial Terbimbing</h1>
+              <p class="section-lead">
+                Jalur pengembangan lanjutan bagi peserta didik yang mencapai nilai <strong>≥ 86 (Pengayaan)</strong> serta laboratorium kode kerangka terbimbing (<em>Skeleton Code</em>) bagi yang memerlukan pendampingan <strong>(&lt; 75 Remedial)</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="tab-bar" id="diff-tabs">
+            <button class="tab-btn active-gold" data-diff="pengayaan">🚀 Program Pengayaan (Nilai ≥ 86)</button>
+            <button class="tab-btn" data-diff="remedial">🛠️ Program Remedial — Lab Kode Terbimbing (&lt; 75)</button>
+          </div>
+
+          <!-- TAB 1: PENGAYAAN -->
+          <div id="diff-pane-pengayaan" class="stack">
+            <div id="enrichment-list" class="stack" style="gap: 16px;"></div>
+          </div>
+
+          <!-- TAB 2: REMEDIAL SKELETON CODE LAB (Page 16) -->
+          <div id="diff-pane-remedial" class="stack" style="display: none;">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">🛵 Lembar Kerja Remedial Interaktif: <code>Kendaraan.java</code> &amp; <code>Motor.java</code></h2>
+                  <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px;">
+                    Lengkapi 6 bagian rumpang bertanda kolom input pada kode Java di bawah ini hingga lolos kompilasi tanpa error!
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button id="btn-rem-hint" class="btn btn-sm">💡 Petunjuk</button>
+                  <button id="btn-rem-solve" class="btn btn-sm teacher-only">🎓 Isi Kunci</button>
+                </div>
+              </div>
+
+              <div class="code-window">
+                <div class="code-window-bar">
+                  <div class="window-dots"><i></i><i></i><i></i></div>
+                  <span class="code-filename">RemedialLab — Kendaraan.java &amp; Motor.java (Interactive Skeleton)</span>
+                  <span class="badge badge-gold" style="padding: 2px 7px; font-size: 0.66rem;">6 Isian</span>
+                </div>
+                <div class="code-body" style="padding: 16px 18px; line-height: 2.05; overflow-x: auto; white-space: pre;">
+<span class="tok-com">// Tugas Remedial: Lengkapi bagian rumpang di bawah ini!</span>
+<span class="tok-kw">public class</span> <span class="tok-type">Kendaraan</span> {
+    <input id="rem-1" class="blank-input" placeholder="___ (1)" aria-label="Isian 1: hak akses private" /> <span class="tok-type">String</span> merk;        <span class="tok-com">// 1. Gunakan hak akses private</span>
+    <input id="rem-2" class="blank-input" placeholder="___ (2)" aria-label="Isian 2: hak akses private" /> <span class="tok-kw">int</span> kecepatan;
+
+    <span class="tok-kw">public</span> <span class="tok-type">Kendaraan</span>(<span class="tok-type">String</span> merk, <span class="tok-kw">int</span> kecepatan) {
+        <span class="tok-kw">this</span>.merk = merk;
+        <span class="tok-fn">setKecepatan</span>(kecepatan);
+    }
+
+    <span class="tok-kw">public</span> <span class="tok-type">String</span> <span class="tok-fn">getMerk</span>() { <span class="tok-kw">return</span> <input id="rem-3" class="blank-input" style="width: 78px;" placeholder="___ (3)" aria-label="Isian 3: return merk" />; }
+    <span class="tok-kw">public int</span> <span class="tok-fn">getKecepatan</span>() { <span class="tok-kw">return</span> kecepatan; }
+    <span class="tok-kw">public void</span> <span class="tok-fn">setKecepatan</span>(<span class="tok-kw">int</span> k) {
+        <span class="tok-kw">this</span>.kecepatan = (k &lt; <span class="tok-num">0</span>) ? <span class="tok-num">0</span> : <input id="rem-4" class="blank-input" style="width: 68px;" placeholder="___ (4)" aria-label="Isian 4: variabel k" />;  <span class="tok-com">// 2. Validasi tidak negatif</span>
+    }
+
+    <span class="tok-kw">public void</span> <span class="tok-fn">klakson</span>() {
+        <span class="tok-type">System</span>.out.<span class="tok-fn">println</span>(merk + <span class="tok-str">" membunyikan klakson."</span>);
+    }
+}
+
+<span class="tok-kw">public class</span> <span class="tok-type">Motor</span> <input id="rem-5" class="blank-input" placeholder="___ (5)" aria-label="Isian 5: kata kunci extends" /> <span class="tok-type">Kendaraan</span> {  <span class="tok-com">// 3. Kata kunci pewarisan</span>
+    <span class="tok-kw">public</span> <span class="tok-type">Motor</span>(<span class="tok-type">String</span> merk, <span class="tok-kw">int</span> kecepatan) {
+        <input id="rem-6" class="blank-input" style="width: 84px;" placeholder="___ (6)" aria-label="Isian 6: super" />(merk, kecepatan);        <span class="tok-com">// 4. Panggil constructor induk</span>
+    }
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-kw">public void</span> <span class="tok-fn">klakson</span>() {
+        <span class="tok-type">System</span>.out.<span class="tok-fn">println</span>(<span class="tok-fn">getMerk</span>() + <span class="tok-str">" berbunyi: Tin! Tin!"</span>);
+    }
+}
+                </div>
+              </div>
+
+              <div id="rem-hint-box" class="feedback-box info">
+                💡 <strong>Petunjuk Kata Kunci Java:</strong> (1 &amp; 2) modifier akses paling tertutup untuk enkapsulasi; (3) nama atribut teks kendaraan; (4) nama parameter <code>setKecepatan</code>; (5) kata kunci pewarisan kelas; (6) kata kunci pemanggil constructor kelas induk.
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+                <button id="btn-rem-compile" class="btn btn-primary">▶ Compile &amp; Uji Program Remedial</button>
+                <button id="btn-rem-reset" class="btn btn-sm">↺ Bersihkan Isian</button>
+              </div>
+
+              <div class="console-terminal">
+                <div class="console-header">
+                  <span>REMEDIAL COMPILER OUTPUT — javac Kendaraan.java Motor.java</span>
+                </div>
+                <div id="rem-console-output" class="console-output">
+                  <div class="con-line con-status">Siap mengompilasi... lengkapi 6 kolom di atas lalu klik "Compile &amp; Uji Program Remedial".</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODUL 08: GLOSARIUM & DAFTAR PUSTAKA (Lampiran E & F)
+             ================================================================ -->
+        <section id="mod-glosarium" class="module-section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow-row">
+                <span class="badge badge-teal">LAMPIRAN E &amp; F • REFERENSI</span>
+                <span class="badge">14 Istilah Resmi OOP</span>
+              </div>
+              <h1>Glosarium OOP, Daftar Pustaka &amp; Identitas Modul</h1>
+              <p class="section-lead">
+                Kamus cepat istilah teknis Pemrograman Berorientasi Objek beserta referensi sumber belajar resmi modul ajar.
+              </p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <!-- Searchable Glossary -->
+            <div class="panel">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <input id="glossary-search" class="form-input" style="max-width: 340px;" placeholder="🔎 Cari istilah (misal: Encapsulation, Override, IDE)..." />
+                <div id="glossary-filters" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+              </div>
+              <div id="glossary-grid" class="glossary-grid"></div>
+            </div>
+
+            <!-- Daftar Pustaka & Lembar Pengesahan -->
+            <div class="grid-2">
+              <div class="panel">
+                <h2 class="panel-title" style="margin-bottom: 12px;">📚 Daftar Pustaka &amp; Sumber Belajar</h2>
+                <ul id="references-list" style="padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 0.85rem; color: var(--text-secondary);"></ul>
+              </div>
+
+              <div class="panel">
+                <h2 class="panel-title" style="margin-bottom: 12px;">🏛️ Lembar Pengesahan Modul Ajar</h2>
+                <div class="stack" style="gap: 8px; font-size: 0.85rem; color: var(--text-secondary);">
+                  <div class="panel-subtle" style="padding: 12px;">
+                    <strong style="color: var(--text-primary); display: block;">Judul Modul</strong>
+                    Modul Ajar PPLG: Pengenalan dan Penerapan Konsep Pemrograman Berorientasi Objek (Proyek Sistem Karakter Gim RPG)
+                  </div>
+                  <div class="grid-2" style="gap: 8px;">
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <small style="color: var(--text-muted); display: block;">Penyusun</small>
+                      <strong style="color: var(--accent-teal);">Varrel Ferryanto</strong><br/>
+                      <span style="font-family: var(--font-mono); font-size: 0.74rem;">NIM. K3524069</span>
+                    </div>
+                    <div class="panel-subtle" style="padding: 10px 12px;">
+                      <small style="color: var(--text-muted); display: block;">Dosen Pembimbing</small>
+                      <strong style="color: var(--accent-gold-bright);">Dr. Aris Budianto, S.T., M.Eng.</strong><br/>
+                      <span style="font-family: var(--font-mono); font-size: 0.74rem;">NIP. 198012172005011001</span>
+                    </div>
+                  </div>
+                  <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+                    SMK Negeri 2 Surakarta • Program Keahlian Pengembangan Perangkat Lunak dan Gim • Semester Genap 2026/2027 • Surakarta, 3 Desember 2026.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= BOTTOM MODULE PAGER ================= -->
+        <footer class="module-pager">
+          <button id="btn-prev-mod" class="btn">← Modul Sebelumnya</button>
+          <span id="pager-indicator" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">01 / 08</span>
+          <button id="btn-next-mod" class="btn btn-primary">Modul Berikutnya →</button>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= FLOATING PROJECTOR HUD ================= -->
+  <div class="projector-hud" role="region" aria-label="Kontrol Mode Presentasi Proyektor">
+    <button id="hud-prev" class="btn btn-sm">← Prev</button>
+    <span id="hud-title" class="hud-step-label">01/08 • Beranda &amp; Pemantik</span>
+    <button id="hud-next" class="btn btn-gold btn-sm">Next →</button>
+    <button id="hud-exit" class="btn btn-sm" title="Keluar Mode Proyektor (Esc)">✕ Keluar</button>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (works both offline via file:// and via HTTP server!) -->
+  <script src="js/data.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

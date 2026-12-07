@@ -193,7 +193,8 @@
           bossScore: null,
           lkpdChecks: {},
           refFav: '',
-          refAsk: ''
+          refAsk: '',
+          tutorialDone: false
         };
       } else {
         roster[key].heroId = selectedAvatarId;
@@ -203,7 +204,9 @@
 
       session = { role: 'siswa', studentKey: key, previewingAsStudent: false };
       saveStorage();
-      SFX?.victory();
+      SFX?.unlockAudio();
+      SFX?.setBgmMode('kingdom');
+      SFX?.portalEnter();
       enterStudentRealm();
     });
 
@@ -233,7 +236,9 @@
       if (errBox) errBox.style.display = 'none';
       session = { role: 'guru', teacherName: matched.name, previewingAsStudent: false };
       saveStorage();
-      SFX?.victory();
+      SFX?.unlockAudio();
+      SFX?.setBgmMode('kingdom');
+      SFX?.portalEnter();
       enterTeacherSanctuary();
     });
   }
@@ -250,6 +255,12 @@
     initQuest2Forge();
     initQuest4Boss();
     renderQuest5LKPD();
+    syncAudioButtons();
+
+    const stu = currentStudent();
+    if (stu && !stu.tutorialDone && !session?.previewingAsStudent) {
+      setTimeout(() => startTutorial(), 350);
+    }
   }
 
   function renderStudentHUD() {
@@ -353,6 +364,11 @@
     document.querySelectorAll('.quest-stage-view').forEach((v) => {
       v.classList.toggle('active', v.id === `view-${viewId}`);
     });
+    if (viewId === 'q3' || viewId === 'q4') {
+      SFX?.setBgmMode('battle');
+    } else {
+      SFX?.setBgmMode('kingdom');
+    }
     if (viewId === 'q3') {
       SIM.renderAll();
     }
@@ -604,7 +620,7 @@
         SFX?.shield();
         if (fb) fb.textContent = `🛡️ Perisai setHp(${rawHp}) aktif! HP negatif ditolak & aman ditetapkan menjadi 0!`;
       } else {
-        SFX?.heal();
+        SFX?.anvil();
         if (fb) fb.textContent = `✨ Object baru "${nama}" berhasil dicetak di memori dari Blueprint ${getHeroById(role).cls}!`;
       }
     });
@@ -1014,9 +1030,11 @@
 
   function enterTeacherSanctuary() {
     showScreen('screen-teacher');
+    SFX?.setBgmMode('kingdom');
     const nameEl = document.getElementById('teacher-hud-name');
     if (nameEl) nameEl.textContent = session?.teacherName || 'Grandmaster Pengajar';
     renderTeacherRoster();
+    syncAudioButtons();
   }
 
   function renderTeacherRoster() {
@@ -1231,9 +1249,226 @@
   }
 
   /* ========================================================================
+     INTERACTIVE 5-STEP ONBOARDING TUTORIAL (GRANDMASTER GUIDED)
+     ======================================================================== */
+  let tutStep = 0;
+  let tutShieldCleared = false;
+  const TUT_TOTAL = 5;
+
+  function clearTutorialSpotlight() {
+    document.querySelectorAll('.tutorial-spotlight-target').forEach((el) => {
+      el.classList.remove('tutorial-spotlight-target');
+    });
+  }
+
+  function applyTutorialSpotlight(elId) {
+    clearTutorialSpotlight();
+    if (!elId) return;
+    const target = document.getElementById(elId);
+    if (target) {
+      target.classList.add('tutorial-spotlight-target');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function startTutorial() {
+    switchStudentView('map');
+    tutStep = 0;
+    tutShieldCleared = false;
+    document.getElementById('tutorial-backdrop')?.classList.add('open');
+    document.getElementById('tutorial-dialog-wrap')?.classList.add('open');
+    SFX?.tutorialStep();
+    renderTutorialStep();
+  }
+
+  function closeTutorial(markDone = true, jumpQuest = null) {
+    clearTutorialSpotlight();
+    document.getElementById('tutorial-backdrop')?.classList.remove('open');
+    document.getElementById('tutorial-dialog-wrap')?.classList.remove('open');
+
+    const stu = currentStudent();
+    if (stu && markDone) {
+      const firstFinish = !stu.tutorialDone;
+      stu.tutorialDone = true;
+      if (firstFinish) {
+        stu.xp = (stu.xp || 0) + 30;
+        showToast('🎁 Tutorial Selesai! Kamu mendapat +30 XP Bekal Petualang!');
+      }
+      saveStorage();
+      renderStudentHUD();
+      renderWorldMap();
+    }
+
+    if (jumpQuest) {
+      switchStudentView(jumpQuest);
+    }
+  }
+
+  function renderTutorialStep() {
+    const stu = currentStudent();
+    const hero = getHeroById(stu?.heroId || 'warrior');
+    const nama = stu ? HL.escapeHtml(stu.nama) : 'Petualang';
+
+    const wrap = document.getElementById('tutorial-dialog-wrap');
+    const tag = document.getElementById('tutorial-step-tag');
+    const title = document.getElementById('tutorial-title');
+    const desc = document.getElementById('tutorial-desc');
+    const area = document.getElementById('tutorial-interactive-area');
+    const dots = document.getElementById('tutorial-dots');
+    const prevBtn = document.getElementById('btn-tutorial-prev');
+    const rightWrap = document.getElementById('tutorial-right-btns');
+
+    if (tag) tag.textContent = `TUTORIAL ${tutStep + 1} / ${TUT_TOTAL}`;
+    if (dots) {
+      dots.innerHTML = Array.from({ length: TUT_TOTAL }, (_, i) => {
+        const cls = i === tutStep ? 'active' : i < tutStep ? 'done' : '';
+        return `<span class="tutorial-dot ${cls}"></span>`;
+      }).join('');
+    }
+    if (prevBtn) prevBtn.style.visibility = tutStep === 0 ? 'hidden' : 'visible';
+
+    clearTutorialSpotlight();
+    wrap?.classList.toggle('pos-center', tutStep === 0 || tutStep === 2 || tutStep === 4);
+
+    if (tutStep === 0) {
+      title.textContent = `Selamat Datang, ${nama}!`;
+      desc.innerHTML = `Kamu telah memilih hero <strong>${hero.name} (${hero.cls})</strong>! Sebelum berpetualang menaklukkan <strong>Pemrograman Berorientasi Objek (OOP)</strong>, coba aktifkan dan uji suara fantasi kerajaan di bawah ini:`;
+      area.innerHTML = `
+        <div class="flex-wrap" style="justify-content:center;">
+          <button type="button" id="tut-btn-harp" class="rpg-btn rpg-btn-teal rpg-btn-sm">🎵 Coba Bunyikan Harpa &amp; BGM</button>
+          <button type="button" id="tut-btn-sword" class="rpg-btn rpg-btn-sm">⚔️ Coba Efek Pedang</button>
+          <button type="button" id="tut-btn-fire" class="rpg-btn rpg-btn-mana rpg-btn-sm">🔥 Coba Bola Api</button>
+        </div>
+        <p id="tut-audio-note" style="font-size:0.78rem; color:var(--teal-main); text-align:center; margin-top:8px;">
+          Tip: Kamu bisa menyalakan/mematikan <strong>🎵 BGM</strong> &amp; <strong>🔊 SFX</strong> kapan saja di pojok kanan atas.
+        </p>
+      `;
+      document.getElementById('tut-btn-harp')?.addEventListener('click', () => {
+        SFX?.unlockAudio();
+        SFX?.harp();
+        syncAudioButtons();
+        document.getElementById('tut-audio-note').textContent = '✨ Musik Harpa Nusantara & BGM Fantasi aktif!';
+      });
+      document.getElementById('tut-btn-sword')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.sword(); });
+      document.getElementById('tut-btn-fire')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.fireball(); });
+      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
+    } else if (tutStep === 1) {
+      applyTutorialSpotlight('student-hud-bar');
+      title.textContent = 'Profil Hero, XP & 4 Relik OOP';
+      desc.innerHTML = `Perhatikan bilah atas yang bersinar! Setiap Quest memberimu <strong>XP untuk naik Level</strong> dan membuka <strong>4 Relik Pilar OOP</strong>. Klik ikon relik di bawah untuk melihat sumbernya:`;
+      area.innerHTML = `
+        <div class="flex-wrap" style="justify-content:center;">
+          ${DATA.relics
+            .map((r) => `
+              <button type="button" class="rpg-btn rpg-btn-sm tut-relic-peek" data-rname="${r.name}" data-rsub="${r.sub}" style="padding:6px 10px;">
+                <img src="${r.img}" width="26" height="26" alt="${r.name}" />
+                <span>${r.name.split(' ')[1] || r.name}</span>
+              </button>
+            `)
+            .join('')}
+        </div>
+        <p id="tut-relic-info" style="font-size:0.8rem; color:var(--gold-light); text-align:center; margin-top:8px;">
+          Klik salah satu relik di atas untuk mengintip cara mendapatkannya!
+        </p>
+      `;
+      area.querySelectorAll('.tut-relic-peek').forEach((b) => {
+        b.addEventListener('click', () => {
+          SFX?.tutorialStep();
+          document.getElementById('tut-relic-info').textContent = `✦ ${b.dataset.rname}: Diperoleh dari ${b.dataset.rsub}!`;
+        });
+      });
+      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
+    } else if (tutStep === 2) {
+      title.textContent = 'Latihan Kilat: Coba Aksi Enkapsulasi!';
+      desc.innerHTML = `Awas! <strong>Goblin Bug</strong> menyusup dan mencoba menulis <code>p1.hp = -999;</code>! Klik tombol perisai di bawah untuk memblokirnya:`;
+      area.innerHTML = `
+        <div class="tutorial-mini-duel">
+          <div id="tut-goblin-wrap" class="tutorial-mini-enemy ${tutShieldCleared ? 'defeated' : ''}">
+            <img src="assets/enemy-dummy.svg" alt="Goblin Bug" />
+            <div>
+              <strong style="color:${tutShieldCleared ? '#6ee7b7' : '#fda4af'}; font-size:0.86rem;">${tutShieldCleared ? 'Goblin Bug Terpental!' : 'Goblin Bug Menyerang!'}</strong>
+              <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-body);">${tutShieldCleared ? 'ERROR: hp has private access!' : 'Mencoba: p1.hp = -999;'}</div>
+            </div>
+          </div>
+          <button type="button" id="tut-btn-shield" class="rpg-btn ${tutShieldCleared ? 'rpg-btn-teal' : 'rpg-btn-gold'} rpg-btn-sm" ${tutShieldCleared ? 'disabled' : ''}>
+            ${tutShieldCleared ? '✓ Perisai private Aktif!' : '🛡️ Aktifkan Perisai private!'}
+          </button>
+        </div>
+      `;
+      document.getElementById('tut-btn-shield')?.addEventListener('click', () => {
+        tutShieldCleared = true;
+        SFX?.shield();
+        renderTutorialStep();
+      });
+      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm" ${tutShieldCleared ? '' : 'disabled'}>${tutShieldCleared ? 'Mantap! Lanjut →' : '🔒 Klik Perisai Dulu'}</button>`;
+    } else if (tutStep === 3) {
+      const mapEl = document.getElementById('map-stage-box');
+      const isMapVisible = mapEl && window.getComputedStyle(mapEl).display !== 'none';
+      applyTutorialSpotlight(isMapVisible ? 'map-stage-box' : 'quest-quick-grid');
+      title.textContent = 'Peta 5 Pulau Petualangan OOP';
+      desc.innerHTML = `Ikuti jalur emas pada <strong>Peta Kerajaan</strong> secara berurutan untuk menguasai seluruh materi modul ajar:`;
+      area.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; font-size:0.76rem; text-align:center;">
+          <div class="fantasy-subcard" style="padding:8px;"><strong>🗡️ Q1</strong><br/>Pelatihan</div>
+          <div class="fantasy-subcard" style="padding:8px;"><strong>🛡️ Q2</strong><br/>Bengkel Forge</div>
+          <div class="fantasy-subcard" style="padding:8px;"><strong>⚔️ Q3</strong><br/>Koloseum RPG</div>
+          <div class="fantasy-subcard" style="padding:8px;"><strong>👹 Q4</strong><br/>Boss Malakor</div>
+          <div class="fantasy-subcard" style="padding:8px;"><strong>📜 Q5</strong><br/>LKPD &amp; Kitab</div>
+        </div>
+      `;
+      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
+    } else {
+      SFX?.victory();
+      title.textContent = 'Siap Memulai Petualangan!';
+      desc.innerHTML = `Hebat sekali, <strong>${nama}</strong>! Kamu telah menuntaskan pelatihan dasar Grandmaster dan berhak atas <strong>+30 XP Bekal Petualang</strong>. Pilih tujuan pertamamu:`;
+      area.innerHTML = `
+        <div style="text-align:center; font-size:0.86rem; color:var(--gold-light); font-weight:700;">
+          🎁 Hadiah Pelatihan: +30 XP &amp; Akses Penuh Peta Nusantara Realm!
+        </div>
+      `;
+      rightWrap.innerHTML = `
+        <button id="btn-tut-finish-map" class="rpg-btn rpg-btn-sm">🗺️ Lihat Peta</button>
+        <button id="btn-tut-finish-q1" class="rpg-btn rpg-btn-gold rpg-btn-sm">🗡️ Mulai Quest 1 →</button>
+      `;
+      document.getElementById('btn-tut-finish-map')?.addEventListener('click', () => { SFX?.click(); closeTutorial(true, 'map'); });
+      document.getElementById('btn-tut-finish-q1')?.addEventListener('click', () => { SFX?.portalEnter(); closeTutorial(true, 'q1'); });
+    }
+
+    document.getElementById('btn-tutorial-next')?.addEventListener('click', () => {
+      if (tutStep < TUT_TOTAL - 1) {
+        tutStep++;
+        SFX?.tutorialStep();
+        renderTutorialStep();
+      }
+    });
+  }
+
+  function syncAudioButtons() {
+    const bgmOn = SFX?.isBgmEnabled();
+    const sfxOn = SFX?.isEnabled();
+    ['btn-bgm-toggle', 'btn-guru-bgm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = bgmOn ? '🎵 BGM' : '🔇 BGM';
+      el.classList.toggle('audio-pill-on', Boolean(bgmOn));
+    });
+    ['btn-sfx-toggle', 'btn-guru-sfx'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = sfxOn ? '🔊 SFX' : '🔇 SFX';
+      el.classList.toggle('audio-pill-on', Boolean(sfxOn));
+    });
+  }
+
+  /* ========================================================================
      GLOBAL ACTIONS & BOOTSTRAP
      ======================================================================== */
   function bindGlobal() {
+    // Unlock audio smoothly on first user interaction if session restored
+    document.body.addEventListener('pointerdown', () => {
+      SFX?.unlockAudio();
+    }, { once: true });
+
     document.body.addEventListener('click', (e) => {
       const nav = e.target.closest('[data-view]');
       if (nav) {
@@ -1247,10 +1482,35 @@
       document.getElementById('reward-modal')?.classList.remove('open');
     });
 
-    document.getElementById('btn-sfx-toggle')?.addEventListener('click', (e) => {
-      const on = SFX?.toggle();
-      e.currentTarget.textContent = on ? '🔊 SFX' : '🔇 Mute';
+    // Tutorial triggers & navigation
+    document.getElementById('btn-open-tutorial')?.addEventListener('click', () => startTutorial());
+    document.getElementById('btn-tutorial-skip')?.addEventListener('click', () => {
+      SFX?.click();
+      closeTutorial(true, null);
     });
+    document.getElementById('btn-tutorial-prev')?.addEventListener('click', () => {
+      if (tutStep > 0) {
+        tutStep--;
+        SFX?.click();
+        renderTutorialStep();
+      }
+    });
+
+    // Audio BGM & SFX Toggles (Student & Teacher HUD)
+    const handleToggleBgm = () => {
+      const on = SFX?.toggleBgm();
+      syncAudioButtons();
+      showToast(on ? '🎵 Musik Latar Fantasi dinyalakan!' : '🔇 Musik Latar dimatikan.');
+    };
+    const handleToggleSfx = () => {
+      const on = SFX?.toggle();
+      syncAudioButtons();
+      showToast(on ? '🔊 Efek Suara dinyalakan!' : '🔇 Efek Suara dimatikan.');
+    };
+    document.getElementById('btn-bgm-toggle')?.addEventListener('click', handleToggleBgm);
+    document.getElementById('btn-guru-bgm')?.addEventListener('click', handleToggleBgm);
+    document.getElementById('btn-sfx-toggle')?.addEventListener('click', handleToggleSfx);
+    document.getElementById('btn-guru-sfx')?.addEventListener('click', handleToggleSfx);
 
     document.getElementById('btn-back-teacher')?.addEventListener('click', () => {
       SFX?.click();
@@ -1261,6 +1521,7 @@
 
     const doLogout = () => {
       SFX?.click();
+      closeTutorial(false, null);
       session = null;
       document.body.classList.remove('projector-mode');
       saveStorage();

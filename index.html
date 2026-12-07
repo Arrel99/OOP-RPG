@@ -135,7 +135,7 @@
        ====================================================================== -->
   <section id="screen-student" class="screen">
     <!-- Top RPG HUD -->
-    <header class="hud-bar">
+    <header id="student-hud-bar" class="hud-bar">
       <div class="hud-hero-profile">
         <div class="hud-avatar-frame">
           <img id="hud-avatar-img" src="assets/arjuna-warrior.svg" alt="Avatar Hero" />
@@ -162,7 +162,9 @@
 
       <div class="hud-actions">
         <button id="btn-back-teacher" class="rpg-btn rpg-btn-gold rpg-btn-sm" style="display: none;">👑 Ruang Guru</button>
-        <button id="btn-sfx-toggle" class="rpg-btn rpg-btn-sm" title="Aktifkan/Matikan Efek Suara">🔊 SFX</button>
+        <button id="btn-open-tutorial" class="rpg-btn rpg-btn-sm" title="Putar Ulang Tutorial Interaktif">❓ Tutorial</button>
+        <button id="btn-bgm-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Aktifkan/Matikan Musik Latar Fantasi">🎵 BGM</button>
+        <button id="btn-sfx-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Aktifkan/Matikan Efek Suara">🔊 SFX</button>
         <button id="btn-logout-student" class="rpg-btn rpg-btn-sm" title="Keluar / Ganti Akun">🚪 Keluar</button>
       </div>
     </header>
@@ -172,7 +174,7 @@
       <!-- ============ VIEW HUB: PETA KERAJAAN OOP ============ -->
       <div id="view-map" class="quest-stage-view active">
         <!-- Illustrated Interactive Fantasy Map -->
-        <div class="map-stage">
+        <div id="map-stage-box" class="map-stage">
           <img src="assets/bg-kingdom-map.svg" alt="Peta Kerajaan Legend of OOP" class="map-bg-img" />
           <div class="map-title-banner">
             <h1>🗺️ Peta Kerajaan OOP Nusantara</h1>
@@ -586,6 +588,8 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btn-guru-bgm" class="rpg-btn rpg-btn-sm audio-pill-on" title="Musik Latar Fantasi">🎵 BGM</button>
+        <button id="btn-guru-sfx" class="rpg-btn rpg-btn-sm audio-pill-on" title="Efek Suara">🔊 SFX</button>
         <button id="btn-guru-timer-toggle" class="rpg-btn rpg-btn-sm">⏱ <span id="guru-timer-val">20:00</span></button>
         <button id="btn-guru-projector" class="rpg-btn rpg-btn-sm">📽 Proyektor</button>
         <button id="btn-guru-preview-game" class="rpg-btn rpg-btn-gold rpg-btn-sm">⚔️ Demo Arena Siswa</button>
@@ -721,6 +725,35 @@
       </div>
     </main>
   </section>
+
+  <!-- ======================================================================
+       INTERACTIVE ONBOARDING TUTORIAL OVERLAY (5 LANGKAH GRANDMASTER)
+       ====================================================================== -->
+  <div id="tutorial-backdrop" class="tutorial-backdrop"></div>
+  <div id="tutorial-dialog-wrap" class="tutorial-dialog-wrap pos-center" role="dialog" aria-modal="true" aria-label="Tutorial Interaktif Legend of OOP">
+    <div class="tutorial-card">
+      <div class="tutorial-sage-col">
+        <img src="assets/npc-mentor.svg" alt="Grandmaster Sage OOP" class="tutorial-sage-img" />
+        <span class="gem-badge" style="font-size: 0.66rem;">GRANDMASTER</span>
+        <div id="tutorial-dots" class="tutorial-dots"></div>
+      </div>
+      <div>
+        <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 6px;">
+          <span id="tutorial-step-tag" class="gem-badge gem-teal">TUTORIAL 1 / 5</span>
+          <button id="btn-tutorial-skip" class="rpg-btn rpg-btn-sm" style="padding: 4px 10px; font-size: 0.72rem;">Lewati ✕</button>
+        </div>
+        <h2 id="tutorial-title" style="color: var(--gold-light); font-size: 1.2rem;">Selamat Datang, Petualang!</h2>
+        <p id="tutorial-desc" style="font-size: 0.87rem; color: var(--text-body); margin-top: 6px;"></p>
+        <div id="tutorial-interactive-area" class="tutorial-interactive-box"></div>
+        <div class="tutorial-footer">
+          <button id="btn-tutorial-prev" class="rpg-btn rpg-btn-sm">← Kembali</button>
+          <div class="flex-wrap" id="tutorial-right-btns">
+            <button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ======================================================================
        RELIC / QUEST VICTORY CELEBRATION MODAL

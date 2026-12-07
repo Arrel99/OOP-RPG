@@ -1254,3 +1254,157 @@ body.projector-mode .game-container {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   INTERACTIVE ONBOARDING TUTORIAL & SPOTLIGHT SYSTEM
+   ========================================================================== */
+
+.audio-pill-on {
+  border-color: var(--teal-main) !important;
+  color: var(--teal-main) !important;
+  box-shadow: 0 0 14px -4px rgba(45, 212, 191, 0.48);
+}
+
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 4, 15, 0.78);
+  backdrop-filter: blur(4px);
+  z-index: 340;
+  display: none;
+}
+.tutorial-backdrop.open {
+  display: block;
+  animation: screenFade 0.25s ease;
+}
+
+.tutorial-spotlight-target {
+  position: relative !important;
+  z-index: 360 !important;
+  box-shadow: 0 0 0 3px var(--gold-light), 0 0 38px 4px rgba(232, 184, 75, 0.6) !important;
+  border-radius: 16px;
+}
+
+.tutorial-dialog-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(740px, calc(100vw - 28px));
+  z-index: 380;
+  display: none;
+}
+.tutorial-dialog-wrap.open {
+  display: block;
+  animation: screenFade 0.3s var(--ease);
+}
+.tutorial-dialog-wrap.pos-center {
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.tutorial-card {
+  background: linear-gradient(165deg, rgba(28, 21, 56, 0.98) 0%, rgba(12, 9, 27, 0.99) 100%);
+  border: 2px solid var(--gold-light);
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.88), var(--shadow-gold-glow);
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.tutorial-sage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.tutorial-sage-img {
+  width: 108px;
+  height: 108px;
+  border-radius: 16px;
+  border: 2px solid var(--gold-main);
+  object-fit: cover;
+  box-shadow: var(--shadow-gold-glow);
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.tutorial-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(232, 184, 75, 0.25);
+  transition: all 0.25s ease;
+}
+.tutorial-dot.active {
+  width: 24px;
+  background: var(--gold-light);
+  box-shadow: 0 0 10px var(--gold-main);
+}
+.tutorial-dot.done {
+  background: var(--teal-main);
+}
+
+.tutorial-interactive-box {
+  margin: 12px 0;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(9, 7, 20, 0.85);
+  border: 1.5px dashed rgba(45, 212, 191, 0.45);
+}
+
+.tutorial-mini-duel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tutorial-mini-enemy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tutorial-mini-enemy img {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  border: 1.5px solid var(--crimson-main);
+  object-fit: cover;
+}
+.tutorial-mini-enemy.defeated img {
+  filter: grayscale(1) opacity(0.45);
+  border-color: var(--emerald-main);
+}
+
+.tutorial-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 184, 75, 0.2);
+}
+
+@media (max-width: 640px) {
+  .tutorial-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .tutorial-sage-img {
+    width: 76px;
+    height: 76px;
+  }
+  .tutorial-footer {
+    justify-content: center;
+  }
+}

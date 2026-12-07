@@ -294,6 +294,18 @@
     }
   }
 
+  const QUEST_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5'];
+
+  function isQuestUnlocked(qid) {
+    if (qid === 'map') return true;
+    if (session?.previewingAsStudent) return true; // Guru bebas demo quest mana saja
+    const idx = QUEST_ORDER.indexOf(qid);
+    if (idx <= 0) return true; // Quest 1 selalu terbuka
+    const stu = currentStudent();
+    if (!stu) return false;
+    return stu.clearedQuests.includes(QUEST_ORDER[idx - 1]);
+  }
+
   function renderWorldMap() {
     const stu = currentStudent();
     if (!stu) return;
@@ -302,14 +314,18 @@
     const pinsLayer = document.getElementById('map-pins-layer');
     if (pinsLayer) {
       pinsLayer.innerHTML = DATA.quests
-        .map((q) => {
+        .map((q, idx) => {
           const done = stu.clearedQuests.includes(q.id);
+          const unlocked = isQuestUnlocked(q.id);
+          const isCurrent = unlocked && !done;
+          const badgeTxt = done ? '✓ SELESAI' : unlocked ? q.num : '🔒 TERKUNCI';
+          const subTxt = unlocked ? q.sub : `Selesaikan Q${idx} dulu`;
           return `
-            <button class="map-pin ${done ? 'cleared' : ''} ${q.boss ? 'boss-pin' : ''}"
+            <button class="map-pin ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''} ${q.boss ? 'boss-pin' : ''}"
                     style="left:${q.pinX}; top:${q.pinY};" data-view="${q.id}">
-              <span class="map-pin-badge">${done ? '✓ SELESAI' : q.num}</span>
-              <strong>${q.icon} ${q.title}</strong>
-              <small>${q.sub}</small>
+              <span class="map-pin-badge">${badgeTxt}</span>
+              <strong>${unlocked ? q.icon : '🔒'} ${q.title}</strong>
+              <small>${subTxt}</small>
             </button>
           `;
         })
@@ -320,17 +336,21 @@
     const quickGrid = document.getElementById('quest-quick-grid');
     if (quickGrid) {
       quickGrid.innerHTML = DATA.quests
-        .map((q) => {
+        .map((q, idx) => {
           const done = stu.clearedQuests.includes(q.id);
+          const unlocked = isQuestUnlocked(q.id);
+          const isCurrent = unlocked && !done;
+          const badgeCls = !unlocked ? '' : q.boss ? 'gem-crimson' : done ? 'gem-emerald' : '';
+          const badgeTxt = done ? '✓ SELESAI' : unlocked ? q.num : '🔒 TERKUNCI';
           return `
-            <button class="quest-quick-card ${done ? 'cleared' : ''}" data-view="${q.id}">
+            <button class="quest-quick-card ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''}" data-view="${q.id}">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="gem-badge ${q.boss ? 'gem-crimson' : done ? 'gem-emerald' : ''}" style="padding:2px 8px; font-size:0.65rem;">${done ? '✓ SELESAI' : q.num}</span>
-                <span style="font-size:1.1rem;">${q.icon}</span>
+                <span class="gem-badge ${badgeCls}" style="padding:2px 8px; font-size:0.65rem;">${badgeTxt}</span>
+                <span style="font-size:1.05rem;">${unlocked ? q.icon : '🔒'}</span>
               </div>
-              <strong style="font-family:var(--font-fantasy); font-size:0.9rem; color:var(--gold-light);">${q.title}</strong>
-              <small style="font-size:0.74rem; color:var(--text-body);">${q.sub}</small>
-              <span style="font-size:0.7rem; color:var(--teal-main); font-weight:700;">Hadiah: +${q.xp} XP</span>
+              <strong style="font-family:var(--font-fantasy); font-size:0.88rem; color:var(--gold-light);">${q.title}</strong>
+              <small style="font-size:0.73rem; color:var(--text-body);">${unlocked ? q.sub : `Selesaikan Quest ${idx} dulu`}</small>
+              <span style="font-size:0.7rem; color:var(--teal-main); font-weight:700;">+${q.xp} XP</span>
             </button>
           `;
         })
@@ -338,19 +358,19 @@
     }
 
     // Dynamic Mentor Hint
-    const nextQuest = DATA.quests.find((q) => !stu.clearedQuests.includes(q.id)) || DATA.quests[2];
+    const nextQuest = DATA.quests.find((q) => !stu.clearedQuests.includes(q.id)) || DATA.quests[4];
     const styleChip = document.getElementById('mentor-style-chip');
     const dialogue = document.getElementById('mentor-dialogue');
     const nextBtn = document.getElementById('btn-mentor-next-quest');
 
-    if (styleChip) styleChip.textContent = stu.style;
+    if (styleChip) styleChip.textContent = session?.previewingAsStudent ? 'Demo Guru (Bebas)' : stu.style;
     if (dialogue) {
       if (stu.clearedQuests.length === 0) {
-        dialogue.innerHTML = `Halo <strong>${HL.escapeHtml(stu.nama)}</strong>, mulai dari <strong>Quest 1</strong> untuk buka relik pertamamu.`;
-      } else if (stu.clearedQuests.length < 4) {
-        dialogue.innerHTML = `Relik: <strong>${stu.relics.length}/4</strong>. Lanjut ke <strong>${nextQuest.title}</strong>.`;
+        dialogue.innerHTML = `Halo <strong>${HL.escapeHtml(stu.nama)}</strong>, mulai dari <strong>Quest 1</strong> untuk membuka Quest berikutnya.`;
+      } else if (stu.clearedQuests.length < 5) {
+        dialogue.innerHTML = `Progres: <strong>${stu.clearedQuests.length}/5 Quest</strong> (${stu.relics.length}/4 Relik). Lanjut ke <strong>${nextQuest.title}</strong>.`;
       } else {
-        dialogue.innerHTML = `Semua relik terkumpul! Cek <strong>Menara Pengayaan</strong> atau ulangi duel Koloseum.`;
+        dialogue.innerHTML = `Semua 5 Quest selesai! Kamu bisa mengulang duel atau cek Menara Pengayaan.`;
       }
     }
     if (nextBtn) {
@@ -360,6 +380,14 @@
   }
 
   function switchStudentView(viewId) {
+    if (viewId !== 'map' && !isQuestUnlocked(viewId)) {
+      const idx = QUEST_ORDER.indexOf(viewId);
+      const prevQ = DATA.quests[Math.max(0, idx - 1)];
+      SFX?.error();
+      showToast(`🔒 Selesaikan ${prevQ.title} dulu untuk membuka Quest ini!`);
+      return false;
+    }
+
     activeView = viewId;
     document.querySelectorAll('.quest-stage-view').forEach((v) => {
       v.classList.toggle('active', v.id === `view-${viewId}`);
@@ -369,10 +397,19 @@
     } else {
       SFX?.setBgmMode('kingdom');
     }
+    if (viewId === 'q2') {
+      const stu = currentStudent();
+      const btnNextQ3 = document.getElementById('btn-q2-next-q3');
+      if (btnNextQ3 && stu) btnNextQ3.style.display = stu.clearedQuests.includes('q2') ? 'inline-flex' : 'none';
+    }
     if (viewId === 'q3') {
       SIM.renderAll();
+      const stu = currentStudent();
+      const btnNextQ4 = document.getElementById('btn-q3-next-q4');
+      if (btnNextQ4 && stu) btnNextQ4.style.display = stu.clearedQuests.includes('q3') ? 'inline-flex' : 'none';
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
   }
 
   /* ========================================================================
@@ -622,6 +659,13 @@
         SFX?.anvil();
         if (fb) fb.textContent = `✓ Object dibuat: new ${getHeroById(role).cls}("${nama}")`;
       }
+      const toShield = document.getElementById('btn-q2-to-shield');
+      if (toShield) toShield.style.display = 'inline-flex';
+    });
+
+    document.getElementById('btn-q2-to-shield')?.addEventListener('click', () => {
+      SFX?.click();
+      document.querySelector('#q2-tabs .tab-pill[data-q2="shield"]')?.click();
     });
 
     document.getElementById('btn-forge-clear')?.addEventListener('click', () => {
@@ -641,9 +685,11 @@
         if (b.dataset.ans === 'private') {
           SFX?.shield();
           awardQuest('q2', 120, 'encapsulation');
+          const nextQ3 = document.getElementById('btn-q2-next-q3');
+          if (nextQ3) nextQ3.style.display = 'inline-flex';
         } else {
           SFX?.error();
-          showToast('👾 Belum aman! Coba lihat modifier mana yang memblokir semua zona luar!');
+          showToast('Belum tepat — lihat modifier yang memblokir semua akses luar.');
         }
       });
     });
@@ -661,10 +707,12 @@
       const hasAttack = q3ActionsDone.has('warrior') || q3ActionsDone.has('mage') || q3ActionsDone.has('complete3');
       const hasEncap = q3ActionsDone.has('hack') || q3ActionsDone.has('setter') || q3ActionsDone.has('complete3');
       if (hasAttack && hasEncap) {
-        if (badge) badge.textContent = '✓ Relik Polimorfisme Terbuka!';
+        if (badge) badge.textContent = '✓ Quest 3 Selesai — Quest 4 Terbuka!';
+        const nextQ4 = document.getElementById('btn-q3-next-q4');
+        if (nextQ4) nextQ4.style.display = 'inline-flex';
         awardQuest('q3', 150, 'polymorphism');
       } else if (badge) {
-        badge.textContent = hasAttack ? '1/2 • Sekarang coba Uji Hacker / setHp(-50)!' : '1/2 • Sekarang coba Duel / serang()!';
+        badge.textContent = hasAttack ? '1/2 • Uji p1.hp = -999 atau setHp(-50)' : '1/2 • Coba p1.serang atau Auto 3 Ronde';
       }
     };
 
@@ -1248,198 +1296,191 @@
   }
 
   /* ========================================================================
-     INTERACTIVE 5-STEP ONBOARDING TUTORIAL (GRANDMASTER GUIDED)
+     INTERACTIVE CUTOUT SPOTLIGHT COACHMARK TOUR (5 REAL UI HIGHLIGHTS)
      ======================================================================== */
-  let tutStep = 0;
-  let tutShieldCleared = false;
-  const TUT_TOTAL = 5;
+  let tourActive = false;
+  let tourIdx = 0;
+  let activeFocusEl = null;
 
-  function clearTutorialSpotlight() {
-    document.querySelectorAll('.tutorial-spotlight-target').forEach((el) => {
-      el.classList.remove('tutorial-spotlight-target');
-    });
+  function isVisibleEl(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
 
-  function applyTutorialSpotlight(elId) {
-    clearTutorialSpotlight();
-    if (!elId) return;
-    const target = document.getElementById(elId);
+  function getTourSteps() {
+    return [
+      {
+        getTarget: () => document.getElementById('hud-hero-box'),
+        title: 'Profil Hero, Level & XP',
+        desc: 'Menampilkan akun, kelas, level, dan XP kamu. Setiap Quest yang selesai menambah XP dan otomatis tersimpan di browser.',
+        interactive: false
+      },
+      {
+        getTarget: () => document.getElementById('hud-relics-box'),
+        title: '4 Relik Pilar OOP',
+        desc: 'Awalnya masih redup. Selesaikan Quest 1 sampai Quest 4 untuk menyalakan keempat relik (Pewarisan, Enkapsulasi, Polimorfisme, Abstraksi).',
+        interactive: false
+      },
+      {
+        getTarget: () => document.getElementById('hud-actions-box'),
+        title: 'Audio, Bantuan & Keluar',
+        desc: 'Atur musik (🎵 BGM) dan efek suara (🔊 SFX) di sini. Tombol ❓ untuk memutar ulang panduan, dan 🚪 untuk ganti akun.',
+        interactive: false
+      },
+      {
+        getTarget: () => {
+          const mapBox = document.getElementById('map-stage-box');
+          return isVisibleEl(mapBox) ? mapBox : document.getElementById('quest-quick-grid');
+        },
+        title: 'Quest Berurutan (1 → 5)',
+        desc: 'Quest tidak bisa di-skip. Selesaikan Quest 1 dulu untuk membuka Quest 2, dan seterusnya hingga Quest 5. Quest bergembok 🔒 terbuka otomatis.',
+        interactive: false
+      },
+      {
+        getTarget: () => {
+          const pin = document.querySelector('#map-pins-layer [data-view="q1"]');
+          if (isVisibleEl(pin)) return pin;
+          return document.querySelector('#quest-quick-grid [data-view="q1"]');
+        },
+        title: 'Klik Quest 1 untuk Mulai',
+        desc: 'Quest 1 (Gerbang Pelatihan) sudah terbuka. Selesaikan 5 soal prasyarat Java di dalamnya untuk membuka Quest 2.',
+        actionHint: '👆 Klik langsung tombol Quest 1 yang disorot (atau tekan "Mulai Q1 →").',
+        interactive: true
+      }
+    ];
+  }
+
+  function clearFocusClass() {
+    if (activeFocusEl) {
+      activeFocusEl.classList.remove('tour-clickable-focus');
+      activeFocusEl = null;
+    }
+  }
+
+  function positionTourElements() {
+    if (!tourActive) return;
+    const steps = getTourSteps();
+    const step = steps[tourIdx];
+    const target = step?.getTarget();
+    const spot = document.getElementById('tour-spotlight');
+    const tip = document.getElementById('tour-tooltip');
+    if (!target || !spot || !tip) return;
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const sTop = Math.max(4, r.top - pad);
+    const sLeft = Math.max(4, r.left - pad);
+    const sWidth = Math.min(window.innerWidth - 8, r.width + pad * 2);
+    const sHeight = Math.min(window.innerHeight - 8, r.height + pad * 2);
+
+    spot.style.top = `${sTop}px`;
+    spot.style.left = `${sLeft}px`;
+    spot.style.width = `${sWidth}px`;
+    spot.style.height = `${sHeight}px`;
+
+    // Position tooltip cleanly below or above spotlight without overflowing viewport
+    const tipW = Math.min(370, window.innerWidth - 24);
+    const tipH = tip.offsetHeight || 195;
+    let tLeft = sLeft + sWidth / 2 - tipW / 2;
+    tLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, tLeft));
+
+    let tTop = sTop + sHeight + 14;
+    if (tTop + tipH > window.innerHeight - 12) {
+      tTop = sTop - tipH - 14;
+    }
+    if (tTop < 12) {
+      tTop = Math.max(12, window.innerHeight - tipH - 14);
+    }
+
+    tip.style.left = `${tLeft}px`;
+    tip.style.top = `${tTop}px`;
+  }
+
+  function renderTourStep() {
+    const steps = getTourSteps();
+    const step = steps[tourIdx];
+    if (!step) return;
+
+    clearFocusClass();
+    const target = step.getTarget();
     if (target) {
-      target.classList.add('tutorial-spotlight-target');
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+
+    const blocker = document.getElementById('tour-blocker');
+    const spot = document.getElementById('tour-spotlight');
+    const tip = document.getElementById('tour-tooltip');
+    const tag = document.getElementById('tour-step-tag');
+    const dots = document.getElementById('tour-dots');
+    const title = document.getElementById('tour-title');
+    const desc = document.getElementById('tour-desc');
+    const hint = document.getElementById('tour-action-hint');
+    const prevBtn = document.getElementById('btn-tour-prev');
+    const nextBtn = document.getElementById('btn-tour-next');
+
+    blocker?.classList.add('open');
+    blocker?.classList.toggle('allow-target', Boolean(step.interactive));
+    spot?.classList.add('open');
+    tip?.classList.add('open');
+
+    if (step.interactive && target) {
+      target.classList.add('tour-clickable-focus');
+      activeFocusEl = target;
+    }
+
+    if (tag) tag.textContent = `${tourIdx + 1} / ${steps.length}`;
+    if (dots) {
+      dots.innerHTML = steps
+        .map((_, i) => `<span class="tour-dot ${i === tourIdx ? 'active' : i < tourIdx ? 'done' : ''}"></span>`)
+        .join('');
+    }
+    if (title) title.textContent = step.title;
+    if (desc) desc.textContent = step.desc;
+    if (hint) {
+      if (step.actionHint) {
+        hint.textContent = step.actionHint;
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+    if (prevBtn) prevBtn.style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+    if (nextBtn) {
+      nextBtn.textContent = tourIdx === steps.length - 1 ? 'Mulai Q1 →' : 'Lanjut →';
+    }
+
+    // Position immediately & again after scroll settles
+    positionTourElements();
+    setTimeout(positionTourElements, 220);
   }
 
   function startTutorial() {
     switchStudentView('map');
-    tutStep = 0;
-    tutShieldCleared = false;
-    document.getElementById('tutorial-backdrop')?.classList.add('open');
-    document.getElementById('tutorial-dialog-wrap')?.classList.add('open');
+    tourActive = true;
+    tourIdx = 0;
     SFX?.tutorialStep();
-    renderTutorialStep();
+    renderTourStep();
   }
 
   function closeTutorial(markDone = true, jumpQuest = null) {
-    clearTutorialSpotlight();
-    document.getElementById('tutorial-backdrop')?.classList.remove('open');
-    document.getElementById('tutorial-dialog-wrap')?.classList.remove('open');
+    tourActive = false;
+    clearFocusClass();
+    document.getElementById('tour-blocker')?.classList.remove('open', 'allow-target');
+    document.getElementById('tour-spotlight')?.classList.remove('open');
+    document.getElementById('tour-tooltip')?.classList.remove('open');
 
     const stu = currentStudent();
-    if (stu && markDone) {
-      const firstFinish = !stu.tutorialDone;
+    if (stu && markDone && !stu.tutorialDone) {
       stu.tutorialDone = true;
-      if (firstFinish) {
-        stu.xp = (stu.xp || 0) + 30;
-        showToast('🎁 Tutorial Selesai! Kamu mendapat +30 XP Bekal Petualang!');
-      }
       saveStorage();
-      renderStudentHUD();
-      renderWorldMap();
     }
 
     if (jumpQuest) {
       switchStudentView(jumpQuest);
     }
-  }
-
-  function renderTutorialStep() {
-    const stu = currentStudent();
-    const hero = getHeroById(stu?.heroId || 'warrior');
-    const nama = stu ? HL.escapeHtml(stu.nama) : 'Petualang';
-
-    const wrap = document.getElementById('tutorial-dialog-wrap');
-    const tag = document.getElementById('tutorial-step-tag');
-    const title = document.getElementById('tutorial-title');
-    const desc = document.getElementById('tutorial-desc');
-    const area = document.getElementById('tutorial-interactive-area');
-    const dots = document.getElementById('tutorial-dots');
-    const prevBtn = document.getElementById('btn-tutorial-prev');
-    const rightWrap = document.getElementById('tutorial-right-btns');
-
-    if (tag) tag.textContent = `TUTORIAL ${tutStep + 1} / ${TUT_TOTAL}`;
-    if (dots) {
-      dots.innerHTML = Array.from({ length: TUT_TOTAL }, (_, i) => {
-        const cls = i === tutStep ? 'active' : i < tutStep ? 'done' : '';
-        return `<span class="tutorial-dot ${cls}"></span>`;
-      }).join('');
-    }
-    if (prevBtn) prevBtn.style.visibility = tutStep === 0 ? 'hidden' : 'visible';
-
-    clearTutorialSpotlight();
-    wrap?.classList.toggle('pos-center', tutStep === 0 || tutStep === 2 || tutStep === 4);
-
-    if (tutStep === 0) {
-      title.textContent = `Halo, ${nama}!`;
-      desc.innerHTML = `Heromu: <strong>${hero.name} (${hero.cls})</strong>. Tes audio dulu sebelum main:`;
-      area.innerHTML = `
-        <div class="flex-wrap" style="justify-content:center;">
-          <button type="button" id="tut-btn-harp" class="rpg-btn rpg-btn-teal rpg-btn-sm">🎵 Tes BGM</button>
-          <button type="button" id="tut-btn-sword" class="rpg-btn rpg-btn-sm">⚔️ Pedang</button>
-          <button type="button" id="tut-btn-fire" class="rpg-btn rpg-btn-mana rpg-btn-sm">🔥 Bola Api</button>
-        </div>
-        <p id="tut-audio-note" style="font-size:0.76rem; color:var(--text-muted); text-align:center; margin-top:6px;">
-          Tombol 🎵 BGM &amp; 🔊 SFX ada di pojok kanan atas.
-        </p>
-      `;
-      document.getElementById('tut-btn-harp')?.addEventListener('click', () => {
-        SFX?.unlockAudio();
-        SFX?.harp();
-        syncAudioButtons();
-        document.getElementById('tut-audio-note').textContent = '🎵 BGM aktif.';
-      });
-      document.getElementById('tut-btn-sword')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.sword(); });
-      document.getElementById('tut-btn-fire')?.addEventListener('click', () => { SFX?.unlockAudio(); SFX?.fireball(); });
-      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
-    } else if (tutStep === 1) {
-      applyTutorialSpotlight('student-hud-bar');
-      title.textContent = 'Status & 4 Relik OOP';
-      desc.innerHTML = `XP, Level, dan 4 Relik OOP muncul di bar atas. Klik relik untuk lihat sumbernya:`;
-      area.innerHTML = `
-        <div class="flex-wrap" style="justify-content:center;">
-          ${DATA.relics
-            .map((r) => `
-              <button type="button" class="rpg-btn rpg-btn-sm tut-relic-peek" data-rname="${r.name}" data-rsub="${r.sub}" style="padding:5px 9px;">
-                <img src="${r.img}" width="24" height="24" alt="${r.name}" />
-                <span>${r.name.split(' ')[1] || r.name}</span>
-              </button>
-            `)
-            .join('')}
-        </div>
-        <p id="tut-relic-info" style="font-size:0.78rem; color:var(--gold-light); text-align:center; margin-top:6px;">
-          Klik salah satu relik di atas.
-        </p>
-      `;
-      area.querySelectorAll('.tut-relic-peek').forEach((b) => {
-        b.addEventListener('click', () => {
-          SFX?.tutorialStep();
-          document.getElementById('tut-relic-info').textContent = `${b.dataset.rname} — ${b.dataset.rsub}`;
-        });
-      });
-      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
-    } else if (tutStep === 2) {
-      title.textContent = 'Coba Blokir Bug';
-      desc.innerHTML = `Goblin coba ubah <code>p1.hp = -999;</code>. Klik perisai di bawah untuk memblokir:`;
-      area.innerHTML = `
-        <div class="tutorial-mini-duel">
-          <div id="tut-goblin-wrap" class="tutorial-mini-enemy ${tutShieldCleared ? 'defeated' : ''}">
-            <img src="assets/enemy-dummy.svg" alt="Goblin Bug" />
-            <div>
-              <strong style="color:${tutShieldCleared ? '#6ee7b7' : '#fda4af'}; font-size:0.84rem;">${tutShieldCleared ? 'Terblokir!' : 'Goblin Bug'}</strong>
-              <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-body);">${tutShieldCleared ? 'hp has private access' : 'p1.hp = -999;'}</div>
-            </div>
-          </div>
-          <button type="button" id="tut-btn-shield" class="rpg-btn ${tutShieldCleared ? 'rpg-btn-teal' : 'rpg-btn-gold'} rpg-btn-sm" ${tutShieldCleared ? 'disabled' : ''}>
-            ${tutShieldCleared ? '✓ Aman!' : '🛡️ Pakai private'}
-          </button>
-        </div>
-      `;
-      document.getElementById('tut-btn-shield')?.addEventListener('click', () => {
-        tutShieldCleared = true;
-        SFX?.shield();
-        renderTutorialStep();
-      });
-      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm" ${tutShieldCleared ? '' : 'disabled'}>${tutShieldCleared ? 'Lanjut →' : '🔒 Klik Perisai'}</button>`;
-    } else if (tutStep === 3) {
-      const mapEl = document.getElementById('map-stage-box');
-      const isMapVisible = mapEl && window.getComputedStyle(mapEl).display !== 'none';
-      applyTutorialSpotlight(isMapVisible ? 'map-stage-box' : 'quest-quick-grid');
-      title.textContent = '5 Pulau Quest';
-      desc.innerHTML = `Selesaikan berurutan dari Quest 1 sampai 5:`;
-      area.innerHTML = `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(105px, 1fr)); gap:6px; font-size:0.74rem; text-align:center;">
-          <div class="fantasy-subcard" style="padding:6px;"><strong>🗡️ Q1</strong><br/>Pelatihan</div>
-          <div class="fantasy-subcard" style="padding:6px;"><strong>🛡️ Q2</strong><br/>Bengkel</div>
-          <div class="fantasy-subcard" style="padding:6px;"><strong>⚔️ Q3</strong><br/>Koloseum</div>
-          <div class="fantasy-subcard" style="padding:6px;"><strong>👹 Q4</strong><br/>Boss B.3</div>
-          <div class="fantasy-subcard" style="padding:6px;"><strong>📜 Q5</strong><br/>LKPD</div>
-        </div>
-      `;
-      rightWrap.innerHTML = `<button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>`;
-    } else {
-      SFX?.victory();
-      title.textContent = 'Siap Main (+30 XP)';
-      desc.innerHTML = `Bekal <strong>+30 XP</strong> ditambahkan. Mau langsung ke Quest 1 atau lihat peta?`;
-      area.innerHTML = `
-        <div style="text-align:center; font-size:0.82rem; color:var(--gold-light); font-weight:700;">
-          🎁 Bonus Tutorial: +30 XP
-        </div>
-      `;
-      rightWrap.innerHTML = `
-        <button id="btn-tut-finish-map" class="rpg-btn rpg-btn-sm">🗺️ Peta</button>
-        <button id="btn-tut-finish-q1" class="rpg-btn rpg-btn-gold rpg-btn-sm">🗡️ Quest 1 →</button>
-      `;
-      document.getElementById('btn-tut-finish-map')?.addEventListener('click', () => { SFX?.click(); closeTutorial(true, 'map'); });
-      document.getElementById('btn-tut-finish-q1')?.addEventListener('click', () => { SFX?.portalEnter(); closeTutorial(true, 'q1'); });
-    }
-
-    document.getElementById('btn-tutorial-next')?.addEventListener('click', () => {
-      if (tutStep < TUT_TOTAL - 1) {
-        tutStep++;
-        SFX?.tutorialStep();
-        renderTutorialStep();
-      }
-    });
   }
 
   function syncAudioButtons() {
@@ -1471,8 +1512,15 @@
     document.body.addEventListener('click', (e) => {
       const nav = e.target.closest('[data-view]');
       if (nav) {
-        SFX?.click();
-        switchStudentView(nav.dataset.view);
+        const dest = nav.dataset.view;
+        if (tourActive && dest === 'q1') {
+          SFX?.portalEnter();
+          closeTutorial(true, 'q1');
+          return;
+        }
+        if (switchStudentView(dest)) {
+          SFX?.click();
+        }
       }
     });
 
@@ -1481,19 +1529,32 @@
       document.getElementById('reward-modal')?.classList.remove('open');
     });
 
-    // Tutorial triggers & navigation
+    // Coachmark Tour triggers & navigation
     document.getElementById('btn-open-tutorial')?.addEventListener('click', () => startTutorial());
-    document.getElementById('btn-tutorial-skip')?.addEventListener('click', () => {
+    document.getElementById('btn-tour-skip')?.addEventListener('click', () => {
       SFX?.click();
       closeTutorial(true, null);
     });
-    document.getElementById('btn-tutorial-prev')?.addEventListener('click', () => {
-      if (tutStep > 0) {
-        tutStep--;
+    document.getElementById('btn-tour-prev')?.addEventListener('click', () => {
+      if (tourIdx > 0) {
+        tourIdx--;
         SFX?.click();
-        renderTutorialStep();
+        renderTourStep();
       }
     });
+    document.getElementById('btn-tour-next')?.addEventListener('click', () => {
+      const steps = getTourSteps();
+      if (tourIdx < steps.length - 1) {
+        tourIdx++;
+        SFX?.tutorialStep();
+        renderTourStep();
+      } else {
+        SFX?.portalEnter();
+        closeTutorial(true, 'q1');
+      }
+    });
+    window.addEventListener('resize', positionTourElements);
+    window.addEventListener('scroll', positionTourElements, { passive: true });
 
     // Audio BGM & SFX Toggles (Student & Teacher HUD)
     const handleToggleBgm = () => {

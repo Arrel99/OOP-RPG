@@ -636,7 +636,24 @@ code, pre { font-family: var(--font-mono); }
   border-color: var(--emerald-main);
   box-shadow: 0 0 22px rgba(52, 211, 153, 0.4);
 }
-.map-pin.boss-pin {
+.map-pin.current-quest {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.28), 0 0 28px rgba(232, 184, 75, 0.65);
+}
+.map-pin.locked {
+  border-color: rgba(148, 163, 184, 0.25);
+  border-style: dashed;
+  opacity: 0.56;
+  filter: grayscale(0.75);
+  animation: none;
+  cursor: not-allowed;
+}
+.map-pin.locked:hover {
+  transform: translate(-50%, -50%) scale(1);
+  border-color: rgba(244, 63, 94, 0.55);
+  box-shadow: none;
+}
+.map-pin.boss-pin:not(.locked) {
   border-color: var(--crimson-main);
   box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
 }
@@ -702,6 +719,21 @@ code, pre { font-family: var(--font-mono); }
 }
 .quest-quick-card.cleared {
   border-color: rgba(52, 211, 153, 0.55);
+}
+.quest-quick-card.current-quest {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 20px -4px rgba(232, 184, 75, 0.5);
+}
+.quest-quick-card.locked {
+  opacity: 0.52;
+  filter: grayscale(0.8);
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.24);
+  cursor: not-allowed;
+}
+.quest-quick-card.locked:hover {
+  transform: none;
+  border-color: rgba(244, 63, 94, 0.45);
 }
 
 /* Mentor Dialogue Bubble */
@@ -1312,7 +1344,7 @@ body.projector-mode .game-container {
 }
 
 /* ==========================================================================
-   INTERACTIVE ONBOARDING TUTORIAL & SPOTLIGHT SYSTEM
+   INTERACTIVE SPOTLIGHT COACHMARK TOUR (CUTOUT HIGHLIGHT + ANCHORED TOOLTIP)
    ========================================================================== */
 
 .audio-pill-on {
@@ -1321,148 +1353,126 @@ body.projector-mode .game-container {
   box-shadow: 0 0 14px -4px rgba(45, 212, 191, 0.48);
 }
 
-.tutorial-backdrop {
+/* Click-shield when user shouldn't click background; pointer-events:none on spotlight hole lets target be clicked! */
+.tour-blocker {
   position: fixed;
   inset: 0;
-  background: rgba(6, 4, 15, 0.78);
-  backdrop-filter: blur(4px);
   z-index: 340;
   display: none;
+  background: transparent;
 }
-.tutorial-backdrop.open {
+.tour-blocker.open {
   display: block;
-  animation: screenFade 0.25s ease;
+}
+.tour-blocker.allow-target {
+  pointer-events: none;
 }
 
-.tutorial-spotlight-target {
-  position: relative !important;
-  z-index: 360 !important;
-  box-shadow: 0 0 0 3px var(--gold-light), 0 0 38px 4px rgba(232, 184, 75, 0.6) !important;
-  border-radius: 16px;
-}
-
-.tutorial-dialog-wrap {
+/* Glowing Cutout Spotlight Frame positioned around real DOM element */
+.tour-spotlight {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  width: min(640px, calc(100vw - 20px));
-  max-height: 88vh;
-  overflow-y: auto;
-  z-index: 380;
+  z-index: 350;
   display: none;
+  border-radius: 14px;
+  border: 2.5px solid var(--gold-light);
+  box-shadow:
+    0 0 0 9999px rgba(6, 4, 15, 0.8),
+    0 0 28px 4px rgba(232, 184, 75, 0.65),
+    inset 0 0 16px rgba(254, 240, 138, 0.25);
+  pointer-events: none;
+  transition: top 0.32s var(--ease), left 0.32s var(--ease), width 0.32s var(--ease), height 0.32s var(--ease);
 }
-.tutorial-dialog-wrap.open {
+.tour-spotlight.open {
   display: block;
-  animation: screenFade 0.3s var(--ease);
+  animation: spotPulse 2s ease-in-out infinite;
 }
-.tutorial-dialog-wrap.pos-center {
-  bottom: auto;
-  top: 50%;
-  transform: translate(-50%, -50%);
+@keyframes spotPulse {
+  0%, 100% { border-color: var(--gold-light); }
+  50% { border-color: var(--teal-main); }
 }
 
-.tutorial-card {
+/* Anchored Floating Coachmark Tooltip */
+.tour-tooltip {
+  position: fixed;
+  z-index: 370;
+  display: none;
+  width: min(370px, calc(100vw - 24px));
   background: linear-gradient(165deg, rgba(28, 21, 56, 0.98) 0%, rgba(12, 9, 27, 0.99) 100%);
   border: 2px solid var(--gold-light);
-  border-radius: 22px;
-  padding: 20px 22px;
-  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.88), var(--shadow-gold-glow);
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 18px;
-  align-items: start;
-}
-
-.tutorial-sage-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-.tutorial-sage-img {
-  width: 108px;
-  height: 108px;
   border-radius: 16px;
-  border: 2px solid var(--gold-main);
-  object-fit: cover;
-  box-shadow: var(--shadow-gold-glow);
+  padding: 15px 16px;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.88), var(--shadow-gold-glow);
+  transition: top 0.3s var(--ease), left 0.3s var(--ease);
+}
+.tour-tooltip.open {
+  display: block;
+  animation: screenFade 0.22s var(--ease);
 }
 
-.tutorial-dots {
+.tour-head {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
   align-items: center;
 }
-.tutorial-dot {
-  width: 9px;
-  height: 9px;
+.tour-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 99px;
-  background: rgba(232, 184, 75, 0.25);
-  transition: all 0.25s ease;
+  background: rgba(232, 184, 75, 0.26);
+  transition: all 0.2s ease;
 }
-.tutorial-dot.active {
-  width: 24px;
+.tour-dot.active {
+  width: 20px;
   background: var(--gold-light);
-  box-shadow: 0 0 10px var(--gold-main);
 }
-.tutorial-dot.done {
+.tour-dot.done {
   background: var(--teal-main);
 }
 
-.tutorial-interactive-box {
-  margin: 12px 0;
-  padding: 13px 15px;
-  border-radius: 14px;
-  background: rgba(9, 7, 20, 0.85);
-  border: 1.5px dashed rgba(45, 212, 191, 0.45);
-}
-
-.tutorial-mini-duel {
+.tour-body {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 11px;
+  align-items: flex-start;
 }
-.tutorial-mini-enemy {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.tutorial-mini-enemy img {
-  width: 58px;
-  height: 58px;
+.tour-mentor-mini {
+  width: 48px;
+  height: 48px;
   border-radius: 10px;
-  border: 1.5px solid var(--crimson-main);
+  border: 1.5px solid var(--gold-main);
   object-fit: cover;
-}
-.tutorial-mini-enemy.defeated img {
-  filter: grayscale(1) opacity(0.45);
-  border-color: var(--emerald-main);
+  flex-shrink: 0;
 }
 
-.tutorial-footer {
+.tour-action-hint {
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px dashed rgba(45, 212, 191, 0.5);
+  font-size: 0.78rem;
+  color: var(--teal-main);
+  font-weight: 600;
+}
+
+.tour-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(232, 184, 75, 0.2);
 }
 
-@media (max-width: 640px) {
-  .tutorial-card {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  .tutorial-sage-img {
-    width: 76px;
-    height: 76px;
-  }
-  .tutorial-footer {
-    justify-content: center;
-  }
+/* Keep highlighted Quest 1 cleanly interactive without altering map-pin absolute positioning */
+.tour-clickable-focus {
+  cursor: pointer;
 }

@@ -110,7 +110,7 @@
   <!-- ================= SCREEN 2: GAME SISWA ================= -->
   <section id="screen-student" class="screen">
     <header id="student-hud-bar" class="hud-bar">
-      <div class="hud-hero-profile">
+      <div id="hud-hero-box" class="hud-hero-profile">
         <div class="hud-avatar-frame">
           <img id="hud-avatar-img" src="assets/arjuna-warrior.svg" alt="Avatar Hero" />
           <span id="hud-lvl" class="hud-lvl-pill">Lv.1</span>
@@ -128,12 +128,12 @@
         </div>
       </div>
 
-      <div class="hud-relics" title="4 Relik OOP">
+      <div id="hud-relics-box" class="hud-relics" title="4 Relik OOP">
         <span class="hud-relic-lbl">RELIK</span>
         <div id="hud-relic-slots" style="display: flex; gap: 5px;"></div>
       </div>
 
-      <div class="hud-actions">
+      <div id="hud-actions-box" class="hud-actions">
         <button id="btn-back-teacher" class="rpg-btn rpg-btn-gold rpg-btn-sm" style="display: none;">👑 Guru</button>
         <button id="btn-open-tutorial" class="rpg-btn rpg-btn-sm" title="Tutorial">❓</button>
         <button id="btn-bgm-toggle" class="rpg-btn rpg-btn-sm audio-pill-on" title="Musik BGM">🎵 BGM</button>
@@ -255,6 +255,7 @@
               </div>
               <button id="btn-forge-hero" class="rpg-btn rpg-btn-gold">🔨 Tempa (new)</button>
               <div id="forge-feedback" style="font-size: 0.78rem; color: var(--teal-main); font-family: var(--font-mono);"></div>
+              <button id="btn-q2-to-shield" class="rpg-btn rpg-btn-teal rpg-btn-sm" style="display: none;">Lanjut ke Tab Access Modifier →</button>
             </div>
 
             <div>
@@ -289,6 +290,7 @@
               <button class="rpg-btn rpg-btn-sm q2-quiz-btn" data-ans="public">public</button>
               <button class="rpg-btn rpg-btn-sm q2-quiz-btn" data-ans="private">private</button>
               <button class="rpg-btn rpg-btn-sm q2-quiz-btn" data-ans="default">(default)</button>
+              <button id="btn-q2-next-q3" class="rpg-btn rpg-btn-gold rpg-btn-sm" data-view="q3" style="display: none;">Lanjut Quest 3 →</button>
             </div>
           </div>
         </div>
@@ -356,6 +358,7 @@
               <div style="display: flex; flex-direction: column; justify-content: center; gap: 6px;">
                 <button id="btn-toggle-spellbook" class="rpg-btn rpg-btn-sm">📖 Lihat Kode Java</button>
                 <div id="q3-mission-status" class="gem-badge gem-violet" style="justify-content: center; font-size: 0.7rem;">Coba Duel &amp; Uji Hacker</div>
+                <button id="btn-q3-next-q4" class="rpg-btn rpg-btn-gold rpg-btn-sm" data-view="q4" style="display: none;">Lanjut Boss Quest 4 →</button>
               </div>
             </div>
 
@@ -647,29 +650,28 @@
     </main>
   </section>
 
-  <!-- ================= TUTORIAL INTERAKTIF ================= -->
-  <div id="tutorial-backdrop" class="tutorial-backdrop"></div>
-  <div id="tutorial-dialog-wrap" class="tutorial-dialog-wrap pos-center" role="dialog" aria-modal="true" aria-label="Tutorial Game">
-    <div class="tutorial-card">
-      <div class="tutorial-sage-col">
-        <img src="assets/npc-mentor.svg" alt="Sage OOP" class="tutorial-sage-img" />
-        <div id="tutorial-dots" class="tutorial-dots"></div>
+  <!-- ================= INTERACTIVE SPOTLIGHT COACHMARK TOUR ================= -->
+  <div id="tour-blocker" class="tour-blocker"></div>
+  <div id="tour-spotlight" class="tour-spotlight" aria-hidden="true"></div>
+  <div id="tour-tooltip" class="tour-tooltip" role="dialog" aria-modal="true" aria-label="Panduan Interaktif">
+    <div class="tour-head">
+      <div class="flex-wrap" style="gap: 6px;">
+        <span id="tour-step-tag" class="gem-badge gem-teal" style="padding: 2px 8px; font-size: 0.68rem;">1 / 5</span>
+        <div id="tour-dots" class="tour-dots"></div>
       </div>
-      <div>
-        <div class="flex-wrap" style="justify-content: space-between; margin-bottom: 4px;">
-          <span id="tutorial-step-tag" class="gem-badge gem-teal">1 / 5</span>
-          <button id="btn-tutorial-skip" class="rpg-btn rpg-btn-sm" style="padding: 3px 9px; font-size: 0.72rem;">Lewati ✕</button>
-        </div>
-        <h2 id="tutorial-title" style="color: var(--gold-light); font-size: 1.08rem;">Tutorial</h2>
-        <p id="tutorial-desc" style="font-size: 0.84rem; color: var(--text-body); margin-top: 4px;"></p>
-        <div id="tutorial-interactive-area" class="tutorial-interactive-box"></div>
-        <div class="tutorial-footer">
-          <button id="btn-tutorial-prev" class="rpg-btn rpg-btn-sm">← Kembali</button>
-          <div class="flex-wrap" id="tutorial-right-btns">
-            <button id="btn-tutorial-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>
-          </div>
-        </div>
+      <button id="btn-tour-skip" class="rpg-btn rpg-btn-sm" style="padding: 3px 8px; font-size: 0.7rem;">Tutup ✕</button>
+    </div>
+    <div class="tour-body">
+      <img src="assets/npc-mentor.svg" alt="Sage" class="tour-mentor-mini" />
+      <div style="min-width: 0;">
+        <h3 id="tour-title" style="color: var(--gold-light); font-size: 0.98rem;">Judul</h3>
+        <p id="tour-desc" style="font-size: 0.81rem; color: var(--text-body); margin-top: 3px; line-height: 1.48;"></p>
+        <div id="tour-action-hint" class="tour-action-hint" style="display: none;"></div>
       </div>
+    </div>
+    <div class="tour-foot">
+      <button id="btn-tour-prev" class="rpg-btn rpg-btn-sm">← Kembali</button>
+      <button id="btn-tour-next" class="rpg-btn rpg-btn-gold rpg-btn-sm">Lanjut →</button>
     </div>
   </div>
 

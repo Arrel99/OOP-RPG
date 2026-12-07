@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Shadow Hacker Penjaga Enkapsulasi">
+  <defs>
+    <radialGradient id="bgHack" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#132c3d"/>
+      <stop offset="55%" stop-color="#0d1124"/>
+      <stop offset="100%" stop-color="#060711"/>
+    </radialGradient>
+    <linearGradient id="cloakH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d1a"/>
+    </linearGradient>
+    <filter id="glowH" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .hack-float { animation: hFloat 2.6s ease-in-out infinite; }
+      .hack-ring { transform-origin: 180px 145px; animation: hSpin 18s linear infinite; }
+      .hack-glitch { animation: hGlitch 1.8s steps(2) infinite; }
+      .dagger-pulse { animation: dPulse 1.5s ease-in-out infinite; }
+      @keyframes hFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+      @keyframes hSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes hGlitch { 0%, 80%, 100% { transform: translateX(0); opacity: 0.85; } 85% { transform: translateX(-4px); opacity: 0.35; } 93% { transform: translateX(4px); opacity: 1; } }
+      @keyframes dPulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+  <rect width="360" height="300" fill="url(#bgHack)"/>
+  <circle class="hack-ring" cx="180" cy="145" r="108" fill="none" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="1.8" stroke-dasharray="12 8"/>
+
+  <g font-family="Consolas, monospace" font-weight="700" font-size="13" fill="#2dd4bf" opacity="0.72">
+    <text class="hack-glitch" x="24" y="64">hp = -999;</text>
+    <text class="hack-glitch" x="252" y="72">public leak</text>
+    <text class="hack-glitch" x="22" y="238">bypass()</text>
+  </g>
+
+  <g class="hack-float">
+    <!-- Twin Energy Daggers -->
+    <polygon class="dagger-pulse" points="62,210 106,120 116,136 74,218" fill="#f43f5e" filter="url(#glowH)"/>
+    <polygon class="dagger-pulse" points="298,210 254,120 244,136 286,218" fill="#2dd4bf" filter="url(#glowH)"/>
+    <!-- Shadow Assassin Cloak -->
+    <path d="M108 164 L180 132 L252 164 L276 300 L84 300 Z" fill="url(#cloakH)" stroke="#2dd4bf" stroke-opacity="0.6" stroke-width="2"/>
+    <path d="M148 166 L180 218 L212 166" fill="none" stroke="#f43f5e" stroke-width="2.6"/>
+    <polygon class="dagger-pulse" points="180,192 192,212 180,234 168,212" fill="#f43f5e" filter="url(#glowH)"/>
+    <!-- Deep Hood & Glowing Visor -->
+    <path d="M132 108 C132 54 156 36 180 36 C204 36 228 54 228 108 L236 164 L124 164 Z" fill="#0d1324" stroke="#f43f5e" stroke-width="2"/>
+    <path d="M146 98 Q180 84 214 98 L208 144 Q180 158 152 144 Z" fill="#05070e"/>
+    <!-- Glowing Hacker Visor Eyes -->
+    <rect class="dagger-pulse" x="155" y="108" width="20" height="7" rx="3" fill="#f43f5e" filter="url(#glowH)"/>
+    <rect class="dagger-pulse" x="185" y="108" width="20" height="7" rx="3" fill="#2dd4bf" filter="url(#glowH)"/>
+  </g>
+</svg>

@@ -1476,3 +1476,22 @@ body.projector-mode .game-container {
 .tour-clickable-focus {
   cursor: pointer;
 }
+
+/* Battle Utility Skill Bar & Codex Modal */
+.skill-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.skill-bar .rpg-btn-sm {
+  padding: 6px 6px;
+  font-size: 0.72rem;
+}
+
+.codex-modal-box {
+  width: min(760px, calc(100vw - 24px));
+  max-height: 86vh;
+  overflow: hidden;
+  text-align: left;
+}

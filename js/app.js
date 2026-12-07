@@ -1,24 +1,24 @@
 /* ==========================================================================
-   LEGEND OF OOP: NUSANTARA REALM — MAIN GAME & PORTAL CONTROLLER
-   Login Siswa & Guru • Peta Kerajaan • 5 Playable Quests • Boss Battle • SFX
+   LEGEND OF OOP — MAIN GAME CONTROLLER, STEALTH ASSESSMENT & PORTAL GURU
    ========================================================================== */
 
 (function () {
   const DATA = window.OOP_DATA;
   const HL = window.JavaHighlighter;
-  const SIM = window.rpgSimulator;
+  const BATTLE = window.battleEngine;
   const SFX = window.FantasySFX;
 
-  const SESSION_KEY = 'smkn2_oop_session_v2';
-  const ROSTER_KEY = 'smkn2_oop_roster_v2';
+  const SESSION_KEY = 'smkn2_oop_session_v3';
+  const ROSTER_KEY = 'smkn2_oop_roster_v3';
+  const STAGE_ORDER = DATA.stages.map((s) => s.id); // ['s1','s2','s3','s4','s5']
 
-  let session = null; // { role: 'siswa'|'guru', studentKey?, teacherName?, previewingAsStudent? }
-  let roster = {};    // { [key]: StudentProfile }
-  let selectedAvatarId = 'warrior';
-  let activeView = 'map';
+  let session = null;
+  let roster = {};
+  let selectedHeroId = 'warrior';
+  let activeCodexFile = 'Karakter.java';
 
   /* ========================================================================
-     STORAGE & ROSTER HELPERS
+     STORAGE & HELPERS
      ======================================================================== */
   function loadStorage() {
     try {
@@ -42,12 +42,24 @@
     return roster[session.studentKey] || null;
   }
 
-  function getHeroById(id) {
+  function getHero(id) {
     return DATA.heroes.find((h) => h.id === id) || DATA.heroes[0];
   }
 
+  function getStage(id) {
+    return DATA.stages.find((s) => s.id === id) || DATA.stages[0];
+  }
+
   function calcLevel(xp) {
-    return Math.floor((xp || 0) / 150) + 1;
+    return Math.floor((xp || 0) / 140) + 1;
+  }
+
+  function calcOverallAverage(pillars = {}) {
+    const vals = ['dasar', 'enkapsulasi', 'pewarisan', 'polimorfisme', 'abstraksi']
+      .map((k) => pillars[k])
+      .filter((v) => typeof v === 'number');
+    if (vals.length === 0) return null;
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
   }
 
   function showToast(msg) {
@@ -56,89 +68,43 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
-  function copyCode(text, label = 'Kode Java') {
+  function copyCode(text, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} disalin!`)).catch(() => {});
+      navigator.clipboard.writeText(text).then(() => showToast(`📋 ${label} disalin`)).catch(() => {});
     }
   }
 
-  function openRewardModal(img, title, desc) {
-    SFX?.victory();
-    const m = document.getElementById('reward-modal');
-    if (!m) return;
-    document.getElementById('reward-img').src = img;
-    document.getElementById('reward-title').textContent = title;
-    document.getElementById('reward-desc').textContent = desc;
-    m.classList.add('open');
-  }
-
-  function awardQuest(questId, xpBonus, relicId) {
-    const stu = currentStudent();
-    if (!stu) return;
-    let newlyCleared = false;
-    if (!stu.clearedQuests.includes(questId)) {
-      stu.clearedQuests.push(questId);
-      stu.xp = (stu.xp || 0) + xpBonus;
-      newlyCleared = true;
-    }
-    let newlyRelic = null;
-    if (relicId && !stu.relics.includes(relicId)) {
-      stu.relics.push(relicId);
-      newlyRelic = DATA.relics.find((r) => r.id === relicId);
-    }
-    saveStorage();
-    renderStudentHUD();
-    renderWorldMap();
-
-    if (newlyRelic) {
-      openRewardModal(
-        newlyRelic.img,
-        newlyRelic.name,
-        `+${xpBonus} XP • ${newlyRelic.sub}`
-      );
-    } else if (newlyCleared) {
-      SFX?.victory();
-      showToast(`Quest selesai! +${xpBonus} XP`);
-    }
-  }
-
-  /* ========================================================================
-     AMBIENT FLOATING MAGIC PARTICLES
-     ======================================================================== */
   function initParticles() {
     const wrap = document.getElementById('magic-particles');
     if (!wrap) return;
-    const sparks = [];
-    for (let i = 0; i < 18; i++) {
+    wrap.innerHTML = Array.from({ length: 16 }, () => {
       const left = Math.round(Math.random() * 100);
-      const dur = (8 + Math.random() * 10).toFixed(1);
-      const delay = (Math.random() * 8).toFixed(1);
-      sparks.push(`<span style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;"></span>`);
-    }
-    wrap.innerHTML = sparks.join('');
+      const dur = (8 + Math.random() * 9).toFixed(1);
+      const delay = (Math.random() * 7).toFixed(1);
+      return `<span style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;"></span>`;
+    }).join('');
   }
 
-  /* ========================================================================
-     SCREEN SWITCHER & LOGIN PORTAL (SISWA & GURU)
-     ======================================================================== */
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function initLoginPortal() {
-    // Render 4 Hero Avatars
+  /* ========================================================================
+     1. LOGIN PORTAL (SISWA & GURU)
+     ======================================================================== */
+  function initLogin() {
     const grid = document.getElementById('avatar-picker-grid');
     if (grid) {
       grid.innerHTML = DATA.heroes
         .map((h, i) => `
           <button type="button" class="avatar-option ${i === 0 ? 'selected' : ''}" data-hero="${h.id}">
             <img src="${h.img}" alt="${h.name}" />
-            <strong>${h.name}</strong>
-            <span>${h.cls}</span>
+            <strong>${h.name} (${h.cls})</strong>
+            <span>${h.trait}</span>
           </button>
         `)
         .join('');
@@ -146,60 +112,51 @@
       grid.querySelectorAll('.avatar-option').forEach((btn) => {
         btn.addEventListener('click', () => {
           SFX?.click();
-          selectedAvatarId = btn.dataset.hero;
+          selectedHeroId = btn.dataset.hero;
           grid.querySelectorAll('.avatar-option').forEach((b) => b.classList.toggle('selected', b === btn));
         });
       });
     }
 
-    // Switch Siswa vs Guru Login Tabs
-    const tabSiswa = document.getElementById('tab-login-siswa');
-    const tabGuru = document.getElementById('tab-login-guru');
-    const formSiswa = document.getElementById('form-login-siswa');
-    const formGuru = document.getElementById('form-login-guru');
+    const tabS = document.getElementById('tab-login-siswa');
+    const tabG = document.getElementById('tab-login-guru');
+    const formS = document.getElementById('form-login-siswa');
+    const formG = document.getElementById('form-login-guru');
 
-    function setPortalTab(mode) {
+    const switchTab = (mode) => {
       SFX?.click();
-      tabSiswa.classList.toggle('active', mode === 'siswa');
-      tabGuru.classList.toggle('active', mode === 'guru');
-      formSiswa.style.display = mode === 'siswa' ? 'flex' : 'none';
-      formGuru.style.display = mode === 'guru' ? 'flex' : 'none';
-    }
-    tabSiswa?.addEventListener('click', () => setPortalTab('siswa'));
-    tabGuru?.addEventListener('click', () => setPortalTab('guru'));
+      tabS.classList.toggle('active', mode === 'siswa');
+      tabG.classList.toggle('active', mode === 'guru');
+      formS.style.display = mode === 'siswa' ? 'flex' : 'none';
+      formG.style.display = mode === 'guru' ? 'flex' : 'none';
+    };
+    tabS?.addEventListener('click', () => switchTab('siswa'));
+    tabG?.addEventListener('click', () => switchTab('guru'));
 
-    // Student Login Submit
-    formSiswa?.addEventListener('submit', (e) => {
+    formS?.addEventListener('submit', (e) => {
       e.preventDefault();
       const nama = (document.getElementById('login-nama').value || '').trim();
       const kelas = (document.getElementById('login-kelas').value || '').trim();
       const kelompok = (document.getElementById('login-kelompok').value || '').trim();
       if (!nama || !kelas || !kelompok) return;
-      const style = document.getElementById('login-style').value;
-      const key = `${nama.toLowerCase()}_${kelas.toLowerCase()}`.replace(/\s+/g, '_');
 
+      const key = `${nama.toLowerCase()}_${kelas.toLowerCase()}`.replace(/\s+/g, '_');
       if (!roster[key]) {
         roster[key] = {
           key,
           nama,
           kelas,
           kelompok,
-          heroId: selectedAvatarId,
-          style,
-          xp: 20,
-          clearedQuests: [],
+          heroId: selectedHeroId,
+          xp: 0,
+          clearedStages: [],
           relics: [],
-          diagScore: null,
-          bossScore: null,
-          lkpdChecks: {},
-          refFav: '',
-          refAsk: '',
+          pillars: {},
           tutorialDone: false
         };
       } else {
-        roster[key].heroId = selectedAvatarId;
+        roster[key].heroId = selectedHeroId;
         roster[key].kelompok = kelompok;
-        roster[key].style = style;
       }
 
       session = { role: 'siswa', studentKey: key, previewingAsStudent: false };
@@ -210,30 +167,25 @@
       enterStudentRealm();
     });
 
-    // Teacher Demo Fill & Login
     document.getElementById('btn-fill-guru-demo')?.addEventListener('click', () => {
       SFX?.click();
       document.getElementById('guru-user').value = 'guru';
       document.getElementById('guru-pass').value = 'smkn2pplg';
     });
 
-    formGuru?.addEventListener('submit', (e) => {
+    formG?.addEventListener('submit', (e) => {
       e.preventDefault();
       const u = (document.getElementById('guru-user').value || '').trim().toLowerCase();
       const p = (document.getElementById('guru-pass').value || '').trim();
       const errBox = document.getElementById('guru-login-error');
-
-      const matched = DATA.teacherAccounts.find((acc) => acc.user === u && acc.pass === p);
+      const matched = DATA.teacherAccounts.find((a) => a.user === u && a.pass === p);
       if (!matched) {
         SFX?.error();
-        if (errBox) {
-          errBox.style.display = 'block';
-          errBox.textContent = '✕ Username atau kata sandi tidak cocok! Coba klik tombol "Isi Demo (guru / smkn2pplg)".';
-        }
+        errBox.style.display = 'block';
+        errBox.textContent = 'Username atau password salah.';
         return;
       }
-
-      if (errBox) errBox.style.display = 'none';
+      errBox.style.display = 'none';
       session = { role: 'guru', teacherName: matched.name, previewingAsStudent: false };
       saveStorage();
       SFX?.unlockAudio();
@@ -244,17 +196,22 @@
   }
 
   /* ========================================================================
-     STUDENT REALM (HUD, WORLD MAP & VIEW ROUTING)
+     2. STUDENT GAME SHELL, SEQUENTIAL MAP & BATTLE ROUTING
      ======================================================================== */
+  function isStageUnlocked(stageId) {
+    if (session?.previewingAsStudent) return true;
+    const idx = STAGE_ORDER.indexOf(stageId);
+    if (idx <= 0) return true;
+    const stu = currentStudent();
+    if (!stu) return false;
+    return stu.clearedStages.includes(STAGE_ORDER[idx - 1]);
+  }
+
   function enterStudentRealm() {
     showScreen('screen-student');
     renderStudentHUD();
     renderWorldMap();
-    switchStudentView('map');
-    initQuest1State();
-    initQuest2Forge();
-    initQuest4Boss();
-    renderQuest5LKPD();
+    showStudentView('map');
     syncAudioButtons();
 
     const stu = currentStudent();
@@ -263,786 +220,223 @@
     }
   }
 
+  function showStudentView(viewName) {
+    document.querySelectorAll('.quest-stage-view').forEach((v) => {
+      v.classList.toggle('active', v.id === `view-${viewName}`);
+    });
+    if (viewName === 'battle') {
+      SFX?.setBgmMode('battle');
+    } else {
+      SFX?.setBgmMode('kingdom');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function renderStudentHUD() {
     const stu = currentStudent();
     if (!stu) return;
-    const hero = getHeroById(stu.heroId);
+    const hero = getHero(stu.heroId);
     const lvl = calcLevel(stu.xp);
-    const xpInLvl = (stu.xp || 0) % 150;
-    const xpPct = Math.round((xpInLvl / 150) * 100);
+    const xpPct = Math.round(((stu.xp % 140) / 140) * 100);
 
     document.getElementById('hud-avatar-img').src = hero.img;
     document.getElementById('hud-lvl').textContent = `Lv.${lvl}`;
     document.getElementById('hud-name').textContent = stu.nama;
-    document.getElementById('hud-class-badge').textContent = `${stu.kelas} • ${stu.kelompok}`;
-    document.getElementById('hud-xp-text').textContent = `${stu.xp || 0} XP`;
-    document.getElementById('hud-quest-count').textContent = `${stu.clearedQuests.length}/5 Quest`;
+    document.getElementById('hud-class-badge').textContent = `${stu.kelas}`;
+    document.getElementById('hud-xp-text').textContent = `${stu.xp} XP`;
+    document.getElementById('hud-stage-count').textContent = `${stu.clearedStages.length}/5 Stage`;
     document.getElementById('hud-xp-fill').style.width = `${Math.max(8, xpPct)}%`;
 
-    const backTeacher = document.getElementById('btn-back-teacher');
-    if (backTeacher) backTeacher.style.display = session?.previewingAsStudent ? 'inline-flex' : 'none';
+    const backGuru = document.getElementById('btn-back-teacher');
+    if (backGuru) backGuru.style.display = session?.previewingAsStudent ? 'inline-flex' : 'none';
 
-    // 4 Relic Slots
     const slots = document.getElementById('hud-relic-slots');
     if (slots) {
       slots.innerHTML = DATA.relics
         .map((r) => {
           const earned = stu.relics.includes(r.id);
-          return `<div class="relic-slot ${earned ? 'earned' : ''}" title="${r.name} (${earned ? 'Dimiliki!' : 'Belum terbuka'})"><img src="${r.img}" alt="${r.name}" /></div>`;
+          return `<div class="relic-slot ${earned ? 'earned' : ''}" title="${r.name}"><img src="${r.img}" alt="${r.name}" /></div>`;
         })
         .join('');
     }
-  }
-
-  const QUEST_ORDER = ['q1', 'q2', 'q3', 'q4', 'q5'];
-
-  function isQuestUnlocked(qid) {
-    if (qid === 'map') return true;
-    if (session?.previewingAsStudent) return true; // Guru bebas demo quest mana saja
-    const idx = QUEST_ORDER.indexOf(qid);
-    if (idx <= 0) return true; // Quest 1 selalu terbuka
-    const stu = currentStudent();
-    if (!stu) return false;
-    return stu.clearedQuests.includes(QUEST_ORDER[idx - 1]);
   }
 
   function renderWorldMap() {
     const stu = currentStudent();
     if (!stu) return;
 
-    // Pins on illustrated Fantasy Map
+    const goalLine = document.getElementById('map-goal-line');
+    if (goalLine) {
+      goalLine.textContent =
+        stu.clearedStages.length >= 5
+          ? 'Malakor tumbang! Semua 5 wilayah telah dibebaskan.'
+          : `Progres: ${stu.clearedStages.length}/5 Wilayah • Kalahkan penjaga secara berurutan.`;
+    }
+
+    // Illustrated Map Pins
     const pinsLayer = document.getElementById('map-pins-layer');
     if (pinsLayer) {
-      pinsLayer.innerHTML = DATA.quests
-        .map((q, idx) => {
-          const done = stu.clearedQuests.includes(q.id);
-          const unlocked = isQuestUnlocked(q.id);
+      pinsLayer.innerHTML = DATA.stages
+        .map((s, idx) => {
+          const done = stu.clearedStages.includes(s.id);
+          const unlocked = isStageUnlocked(s.id);
           const isCurrent = unlocked && !done;
-          const badgeTxt = done ? '✓ SELESAI' : unlocked ? q.num : '🔒 TERKUNCI';
-          const subTxt = unlocked ? q.sub : `Selesaikan Q${idx} dulu`;
           return `
-            <button class="map-pin ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''} ${q.boss ? 'boss-pin' : ''}"
-                    style="left:${q.pinX}; top:${q.pinY};" data-view="${q.id}">
-              <span class="map-pin-badge">${badgeTxt}</span>
-              <strong>${unlocked ? q.icon : '🔒'} ${q.title}</strong>
-              <small>${subTxt}</small>
+            <button class="map-pin ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''} ${s.id === 's5' ? 'boss-pin' : ''}"
+                    style="left:${s.pinX}; top:${s.pinY};" data-stage="${s.id}">
+              <span class="map-pin-badge">${done ? '✓ CLEAR' : unlocked ? s.num : '🔒'}</span>
+              <strong>${unlocked ? s.icon : '🔒'} ${s.title}</strong>
+              <small>${unlocked ? s.boss.name : `Selesaikan Stage ${idx}`}</small>
             </button>
           `;
         })
         .join('');
     }
 
-    // Quick Quest Cards below map
+    // 5 Quick Stage Cards below map
     const quickGrid = document.getElementById('quest-quick-grid');
     if (quickGrid) {
-      quickGrid.innerHTML = DATA.quests
-        .map((q, idx) => {
-          const done = stu.clearedQuests.includes(q.id);
-          const unlocked = isQuestUnlocked(q.id);
+      quickGrid.innerHTML = DATA.stages
+        .map((s, idx) => {
+          const done = stu.clearedStages.includes(s.id);
+          const unlocked = isStageUnlocked(s.id);
           const isCurrent = unlocked && !done;
-          const badgeCls = !unlocked ? '' : q.boss ? 'gem-crimson' : done ? 'gem-emerald' : '';
-          const badgeTxt = done ? '✓ SELESAI' : unlocked ? q.num : '🔒 TERKUNCI';
+          const badgeCls = !unlocked ? '' : s.id === 's5' ? 'gem-crimson' : done ? 'gem-emerald' : '';
           return `
-            <button class="quest-quick-card ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''}" data-view="${q.id}">
+            <button class="quest-quick-card ${done ? 'cleared' : ''} ${isCurrent ? 'current-quest' : ''} ${!unlocked ? 'locked' : ''}" data-stage="${s.id}">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="gem-badge ${badgeCls}" style="padding:2px 8px; font-size:0.65rem;">${badgeTxt}</span>
-                <span style="font-size:1.05rem;">${unlocked ? q.icon : '🔒'}</span>
+                <span class="gem-badge ${badgeCls}" style="padding:2px 7px; font-size:0.64rem;">${done ? '✓ CLEAR' : unlocked ? s.num : '🔒'}</span>
+                <span style="font-size:1rem;">${unlocked ? s.icon : '🔒'}</span>
               </div>
-              <strong style="font-family:var(--font-fantasy); font-size:0.88rem; color:var(--gold-light);">${q.title}</strong>
-              <small style="font-size:0.73rem; color:var(--text-body);">${unlocked ? q.sub : `Selesaikan Quest ${idx} dulu`}</small>
-              <span style="font-size:0.7rem; color:var(--teal-main); font-weight:700;">+${q.xp} XP</span>
+              <strong style="font-family:var(--font-fantasy); font-size:0.88rem; color:var(--gold-light);">${s.title}</strong>
+              <small style="font-size:0.73rem; color:var(--text-body);">${unlocked ? `vs ${s.boss.name}` : `Tuntaskan Stage ${idx}`}</small>
+              <span style="font-size:0.69rem; color:var(--teal-main); font-weight:700;">+${s.xp} XP</span>
             </button>
           `;
         })
         .join('');
     }
-
-    // Dynamic Mentor Hint
-    const nextQuest = DATA.quests.find((q) => !stu.clearedQuests.includes(q.id)) || DATA.quests[4];
-    const styleChip = document.getElementById('mentor-style-chip');
-    const dialogue = document.getElementById('mentor-dialogue');
-    const nextBtn = document.getElementById('btn-mentor-next-quest');
-
-    if (styleChip) styleChip.textContent = session?.previewingAsStudent ? 'Demo Guru (Bebas)' : stu.style;
-    if (dialogue) {
-      if (stu.clearedQuests.length === 0) {
-        dialogue.innerHTML = `Halo <strong>${HL.escapeHtml(stu.nama)}</strong>, mulai dari <strong>Quest 1</strong> untuk membuka Quest berikutnya.`;
-      } else if (stu.clearedQuests.length < 5) {
-        dialogue.innerHTML = `Progres: <strong>${stu.clearedQuests.length}/5 Quest</strong> (${stu.relics.length}/4 Relik). Lanjut ke <strong>${nextQuest.title}</strong>.`;
-      } else {
-        dialogue.innerHTML = `Semua 5 Quest selesai! Kamu bisa mengulang duel atau cek Menara Pengayaan.`;
-      }
-    }
-    if (nextBtn) {
-      nextBtn.dataset.view = nextQuest.id;
-      nextBtn.textContent = `▶ ${nextQuest.title}`;
-    }
   }
 
-  function switchStudentView(viewId) {
-    if (viewId !== 'map' && !isQuestUnlocked(viewId)) {
-      const idx = QUEST_ORDER.indexOf(viewId);
-      const prevQ = DATA.quests[Math.max(0, idx - 1)];
+  function enterStage(stageId) {
+    if (!isStageUnlocked(stageId)) {
+      const idx = STAGE_ORDER.indexOf(stageId);
       SFX?.error();
-      showToast(`🔒 Selesaikan ${prevQ.title} dulu untuk membuka Quest ini!`);
-      return false;
-    }
-
-    activeView = viewId;
-    document.querySelectorAll('.quest-stage-view').forEach((v) => {
-      v.classList.toggle('active', v.id === `view-${viewId}`);
-    });
-    if (viewId === 'q3' || viewId === 'q4') {
-      SFX?.setBgmMode('battle');
-    } else {
-      SFX?.setBgmMode('kingdom');
-    }
-    if (viewId === 'q2') {
-      const stu = currentStudent();
-      const btnNextQ3 = document.getElementById('btn-q2-next-q3');
-      if (btnNextQ3 && stu) btnNextQ3.style.display = stu.clearedQuests.includes('q2') ? 'inline-flex' : 'none';
-    }
-    if (viewId === 'q3') {
-      SIM.renderAll();
-      const stu = currentStudent();
-      const btnNextQ4 = document.getElementById('btn-q3-next-q4');
-      if (btnNextQ4 && stu) btnNextQ4.style.display = stu.clearedQuests.includes('q3') ? 'inline-flex' : 'none';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return true;
-  }
-
-  /* ========================================================================
-     QUEST 1: GERBANG PELATIHAN (PEMANTIK + GOBLIN BUG DIAGNOSTIK B.1)
-     ======================================================================== */
-  let q1Idx = 0;
-  let q1Correct = 0;
-  let q1GoblinHp = 100;
-  let q1Locked = false;
-
-  function initQuest1UI() {
-    const pGrid = document.getElementById('q1-pemantik-grid');
-    if (pGrid) {
-      pGrid.innerHTML = DATA.pemantik
-        .map((p, i) => `
-          <div class="fantasy-subcard" style="cursor:pointer;" id="q1-pem-${i}">
-            <span class="gem-badge gem-violet" style="margin-bottom:5px;">${p.tag}</span>
-            <p style="font-size:0.84rem; color:var(--text-bright); font-weight:600;">${p.q}</p>
-            <p class="q1-pem-ans" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed rgba(232,184,75,0.3); font-size:0.8rem; color:var(--teal-main);">${p.ans}</p>
-          </div>
-        `)
-        .join('');
-
-      DATA.pemantik.forEach((_, i) => {
-        document.getElementById(`q1-pem-${i}`)?.addEventListener('click', (e) => {
-          SFX?.click();
-          const ans = e.currentTarget.querySelector('.q1-pem-ans');
-          if (ans) ans.style.display = ans.style.display === 'none' ? 'block' : 'none';
-        });
-      });
-    }
-  }
-
-  function initQuest1State() {
-    q1Idx = 0;
-    q1Correct = 0;
-    q1GoblinHp = 100;
-    q1Locked = false;
-    renderQuest1Card();
-  }
-
-  function renderQuest1Card() {
-    const hpEl = document.getElementById('q1-goblin-hp');
-    const barEl = document.getElementById('q1-goblin-bar');
-    const scoreEl = document.getElementById('q1-score-badge');
-    const progEl = document.getElementById('q1-progress-pill');
-    const stage = document.getElementById('q1-quiz-stage');
-
-    if (hpEl) hpEl.textContent = `${q1GoblinHp} / 100`;
-    if (barEl) barEl.style.width = `${q1GoblinHp}%`;
-    if (scoreEl) scoreEl.textContent = `Skor Benar: ${q1Correct} / ${DATA.diagnosticCards.length}`;
-
-    if (q1Idx >= DATA.diagnosticCards.length) {
-      const pct = Math.round((q1Correct / DATA.diagnosticCards.length) * 100);
-      const stu = currentStudent();
-      if (stu) {
-        stu.diagScore = pct;
-        saveStorage();
-      }
-      if (progEl) progEl.textContent = 'Latihan Selesai!';
-      if (stage) {
-        stage.innerHTML = `
-          <div class="stack" style="text-align:center; align-items:center;">
-            <span class="gem-badge gem-emerald">✓ GERBANG PELATIHAN TUNTAS!</span>
-            <h3 style="color:var(--gold-light); font-size:1.3rem;">Skor Diagnostik: ${pct}% (${q1Correct}/5 Benar)</h3>
-            <p style="font-size:0.86rem; color:var(--text-body);">
-              ${pct >= 80 ? 'Dasar pemrograman terstrukturmu sangat kuat! Lanjut ke Bengkel Cetak Biru!' : 'Bagus sudah mencoba! Kamu bisa mengulang latihan atau lanjut ke Bengkel Cetak Biru.'}
-            </p>
-            <div class="flex-wrap" style="justify-content:center;">
-              <button class="rpg-btn rpg-btn-sm" id="btn-q1-retry">↺ Ulangi Latihan</button>
-              <button class="rpg-btn rpg-btn-gold" data-view="q2">Lanjut Quest 2: Bengkel Cetak Biru →</button>
-            </div>
-          </div>
-        `;
-        document.getElementById('btn-q1-retry')?.addEventListener('click', initQuest1State);
-      }
-      awardQuest('q1', 100, 'inheritance');
+      showToast(`🔒 Selesaikan Stage ${idx} dulu.`);
       return;
     }
-
-    const card = DATA.diagnosticCards[q1Idx];
-    if (progEl) progEl.textContent = `Soal ${q1Idx + 1} / ${DATA.diagnosticCards.length}`;
-    if (stage) {
-      stage.innerHTML = `
-        <strong style="font-size:1rem; color:var(--gold-light); display:block; margin-bottom:8px;">Soal ${q1Idx + 1}: ${HL.escapeHtml(card.q)}</strong>
-        <div class="stack" style="gap:8px;">
-          ${card.opts
-            .map((opt, oi) => `
-              <button class="spell-choice-btn q1-opt-btn" data-oi="${oi}">
-                <span class="gem-badge" style="padding:2px 8px;">${String.fromCharCode(65 + oi)}</span>
-                <span>${HL.escapeHtml(opt)}</span>
-              </button>
-            `)
-            .join('')}
-        </div>
-        <div id="q1-fb" style="margin-top:10px; font-size:0.82rem; display:none;"></div>
-      `;
-
-      stage.querySelectorAll('.q1-opt-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (q1Locked) return;
-          q1Locked = true;
-          const oi = Number(btn.dataset.oi);
-          const ok = oi === card.ans;
-          const fb = document.getElementById('q1-fb');
-          stage.querySelectorAll('.q1-opt-btn').forEach((b) => {
-            b.disabled = true;
-            const bIdx = Number(b.dataset.oi);
-            if (bIdx === card.ans) b.classList.add('correct');
-            else if (bIdx === oi) b.classList.add('wrong');
-          });
-
-          if (ok) {
-            q1Correct++;
-            q1GoblinHp = Math.max(0, q1GoblinHp - 20);
-            SFX?.sword();
-            SIM.animateCard('q1-goblin-card', 'hit-shake', 450);
-            SIM.spawnPopup('q1-goblin-card', '-20 HP ⚔️');
-            if (fb) {
-              fb.style.display = 'block';
-              fb.style.color = '#6ee7b7';
-              fb.textContent = `✓ Tepat! Serangan masuk (-20 HP). ${card.key}`;
-            }
-          } else {
-            SFX?.error();
-            if (fb) {
-              fb.style.display = 'block';
-              fb.style.color = '#fda4af';
-              fb.textContent = `✕ Meleset! Kunci: ${card.key}`;
-            }
-          }
-
-          if (hpEl) hpEl.textContent = `${q1GoblinHp} / 100`;
-          if (barEl) barEl.style.width = `${q1GoblinHp}%`;
-          if (scoreEl) scoreEl.textContent = `Skor Benar: ${q1Correct} / ${DATA.diagnosticCards.length}`;
-
-          setTimeout(() => {
-            q1Idx++;
-            q1Locked = false;
-            renderQuest1Card();
-          }, 1250);
-        });
-      });
-    }
-  }
-
-  /* ========================================================================
-     QUEST 2: BENGKEL CETAK BIRU (FORGE HERO + ACCESS MODIFIER SHIELD)
-     ======================================================================== */
-  let forgedParty = [];
-
-  function initQuest2Forge() {
-    forgedParty = [
-      { role: 'warrior', nama: 'Arjuna', hp: 100, atk: 15, clamped: false },
-      { role: 'mage', nama: 'Srikandi', hp: 80, atk: 12, clamped: false }
-    ];
-    renderForgedParty();
-    renderShieldMod('private');
-  }
-
-  function renderForgedParty() {
-    const grid = document.getElementById('forge-party-grid');
-    const cnt = document.getElementById('forge-count');
-    if (cnt) cnt.textContent = String(forgedParty.length);
-    if (!grid) return;
-    grid.innerHTML = forgedParty
-      .map((p) => {
-        const hero = getHeroById(p.role);
-        return `
-          <div class="hero-token-card">
-            <img src="${hero.img}" alt="${HL.escapeHtml(p.nama)}" />
-            <span class="gem-badge gem-teal" style="padding:1px 8px; font-size:0.65rem;">new ${hero.cls}()</span>
-            <strong style="display:block; font-family:var(--font-fantasy); color:var(--gold-light); margin-top:4px;">${HL.escapeHtml(p.nama)}</strong>
-            <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-body); margin-top:3px;">
-              HP: <strong style="color:${p.clamped ? 'var(--gold-light)' : 'var(--emerald-main)'};">${p.hp}${p.clamped ? ' 🛡️' : ''}</strong> | ATK: ${p.atk}
-            </div>
-          </div>
-        `;
-      })
-      .join('');
-  }
-
-  function renderShieldMod(modKey) {
-    const mod = DATA.accessModifiers[modKey];
-    if (!mod) return;
-    document.querySelectorAll('#shield-mod-btns button').forEach((b) => {
-      b.classList.toggle('rpg-btn-teal', b.dataset.mod === modKey);
-    });
-    const info = document.getElementById('shield-info-box');
-    if (info) {
-      info.innerHTML = `
-        <div class="flex-wrap" style="justify-content:space-between;">
-          <strong style="font-family:var(--font-mono); font-size:1rem; color:var(--gold-light);">${mod.name}</strong>
-          <span class="gem-badge gem-teal">${mod.badge}</span>
-        </div>
-        <p style="font-size:0.85rem; color:var(--text-body); margin-top:6px;">${mod.desc}</p>
-      `;
-    }
-    const zones = [
-      { title: 'Dalam Class Sama', icon: '🏰' },
-      { title: 'Package Sama', icon: '📦' },
-      { title: 'Subclass Beda Package', icon: '🧬' },
-      { title: 'Penyusup / Luar Class', icon: '👾' }
-    ];
-    const grid = document.getElementById('shield-zones-grid');
-    if (grid) {
-      grid.innerHTML = zones
-        .map((z, i) => {
-          const ok = mod.zones[i];
-          return `
-            <div class="shield-zone-card ${ok ? 'allow' : 'block'}">
-              <div style="font-size:1.6rem;">${z.icon}</div>
-              <strong style="font-size:0.82rem; display:block; margin:4px 0;">${z.title}</strong>
-              <span class="gem-badge ${ok ? 'gem-emerald' : 'gem-crimson'}" style="font-size:0.68rem;">${ok ? '✓ DIIZINKAN' : '🛡️ DIBLOKIR'}</span>
-            </div>
-          `;
-        })
-        .join('');
-    }
-  }
-
-  function initQuest2Events() {
-    document.querySelectorAll('#q2-tabs .tab-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SFX?.click();
-        const t = btn.dataset.q2;
-        document.querySelectorAll('#q2-tabs .tab-pill').forEach((b) => b.classList.toggle('active', b === btn));
-        document.getElementById('q2-pane-forge').style.display = t === 'forge' ? 'block' : 'none';
-        document.getElementById('q2-pane-shield').style.display = t === 'shield' ? 'block' : 'none';
-      });
-    });
-
-    document.getElementById('btn-forge-hero')?.addEventListener('click', () => {
-      const role = document.getElementById('forge-role').value;
-      const nama = (document.getElementById('forge-name').value || '').trim() || 'Ksatria';
-      const rawHp = parseInt(document.getElementById('forge-hp').value || '100', 10);
-      const atk = Math.max(1, parseInt(document.getElementById('forge-atk').value || '15', 10));
-      const clamped = rawHp < 0;
-      const hp = clamped ? 0 : rawHp;
-      forgedParty.push({ role, nama, hp, atk, clamped });
-      renderForgedParty();
-      const fb = document.getElementById('forge-feedback');
-      if (clamped) {
-        SFX?.shield();
-        if (fb) fb.textContent = `🛡️ setHp(${rawHp}) → HP dikunci ke 0`;
-      } else {
-        SFX?.anvil();
-        if (fb) fb.textContent = `✓ Object dibuat: new ${getHeroById(role).cls}("${nama}")`;
-      }
-      const toShield = document.getElementById('btn-q2-to-shield');
-      if (toShield) toShield.style.display = 'inline-flex';
-    });
-
-    document.getElementById('btn-q2-to-shield')?.addEventListener('click', () => {
-      SFX?.click();
-      document.querySelector('#q2-tabs .tab-pill[data-q2="shield"]')?.click();
-    });
-
-    document.getElementById('btn-forge-clear')?.addEventListener('click', () => {
-      SFX?.click();
-      initQuest2Forge();
-    });
-
-    document.querySelectorAll('#shield-mod-btns button').forEach((b) => {
-      b.addEventListener('click', () => {
-        SFX?.click();
-        renderShieldMod(b.dataset.mod);
-      });
-    });
-
-    document.querySelectorAll('.q2-quiz-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (b.dataset.ans === 'private') {
-          SFX?.shield();
-          awardQuest('q2', 120, 'encapsulation');
-          const nextQ3 = document.getElementById('btn-q2-next-q3');
-          if (nextQ3) nextQ3.style.display = 'inline-flex';
-        } else {
-          SFX?.error();
-          showToast('Belum tepat — lihat modifier yang memblokir semua akses luar.');
-        }
-      });
-    });
-  }
-
-  /* ========================================================================
-     QUEST 3: KOLOSEUM ARENA BINDINGS
-     ======================================================================== */
-  const q3ActionsDone = new Set();
-
-  function initQuest3Events() {
-    SIM.onMissionAction = (action) => {
-      q3ActionsDone.add(action);
-      const badge = document.getElementById('q3-mission-status');
-      const hasAttack = q3ActionsDone.has('warrior') || q3ActionsDone.has('mage') || q3ActionsDone.has('complete3');
-      const hasEncap = q3ActionsDone.has('hack') || q3ActionsDone.has('setter') || q3ActionsDone.has('complete3');
-      if (hasAttack && hasEncap) {
-        if (badge) badge.textContent = '✓ Quest 3 Selesai — Quest 4 Terbuka!';
-        const nextQ4 = document.getElementById('btn-q3-next-q4');
-        if (nextQ4) nextQ4.style.display = 'inline-flex';
-        awardQuest('q3', 150, 'polymorphism');
-      } else if (badge) {
-        badge.textContent = hasAttack ? '1/2 • Uji p1.hp = -999 atau setHp(-50)' : '1/2 • Coba p1.serang atau Auto 3 Ronde';
-      }
-    };
-
-    document.getElementById('btn-arena-auto')?.addEventListener('click', () => SIM.runThreeRounds());
-    document.getElementById('btn-arena-p1')?.addEventListener('click', () => SIM.warriorAttack());
-    document.getElementById('btn-arena-p2')?.addEventListener('click', () => SIM.mageAttack());
-    document.getElementById('btn-arena-hack')?.addEventListener('click', () => SIM.testPrivateHack());
-    document.getElementById('btn-arena-setter')?.addEventListener('click', () => SIM.testSetterNeg(-50));
-    document.getElementById('btn-arena-reset')?.addEventListener('click', () => { SFX?.click(); SIM.reset(true); });
-
-    document.getElementById('btn-toggle-spellbook')?.addEventListener('click', () => {
-      SFX?.click();
-      const drawer = document.getElementById('arena-spellbook');
-      if (!drawer) return;
-      const hidden = drawer.style.display === 'none';
-      drawer.style.display = hidden ? 'block' : 'none';
-      if (hidden) SIM.renderCode();
-    });
-
-    document.querySelectorAll('#arena-code-tabs .code-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SFX?.click();
-        SIM.setFile(btn.dataset.file, []);
-      });
-    });
-
-    document.getElementById('btn-copy-arena-code')?.addEventListener('click', () => {
-      copyCode(DATA.javaFiles[SIM.activeFile] || '', SIM.activeFile);
-    });
-  }
-
-  /* ========================================================================
-     QUEST 4: BOSS BATTLE MALAKOR (EVALUASI SUMATIF B.3 — 5 FASE)
-     ======================================================================== */
-  let bossPhaseIdx = 0;
-  let bossScore = 0;
-  let bossHp = 100;
-  let heroHp = 100;
-  let bossLocked = false;
-
-  function initQuest4Boss() {
-    bossPhaseIdx = 0;
-    bossScore = 0;
-    bossHp = 100;
-    heroHp = 100;
-    bossLocked = false;
-
     const stu = currentStudent();
-    if (stu) {
-      const hero = getHeroById(stu.heroId);
-      document.getElementById('boss-player-img').src = hero.img;
-      document.getElementById('boss-player-name').textContent = `${stu.nama} (${hero.cls})`;
-    }
-    renderBossBars();
-    renderBossPhase();
+    if (!stu) return;
+    const stage = getStage(stageId);
+    const hero = getHero(stu.heroId);
+
+    SFX?.click();
+    showStudentView('battle');
+    BATTLE.startStage(stage, hero, stu.nama);
   }
 
-  function renderBossBars() {
-    document.getElementById('boss-player-hp').textContent = `${heroHp} / 100`;
-    document.getElementById('boss-player-bar').style.width = `${heroHp}%`;
-    document.getElementById('boss-enemy-hp').textContent = `${bossHp} / 100`;
-    document.getElementById('boss-enemy-bar').style.width = `${bossHp}%`;
-  }
+  function showVictoryHall() {
+    const stu = currentStudent();
+    if (!stu) return;
+    const hero = getHero(stu.heroId);
+    const avg = calcOverallAverage(stu.pillars) || 85;
+    const rank = avg >= 86 ? 'RANK S' : avg >= 75 ? 'RANK A' : 'RANK B';
 
-  function renderBossPhase() {
-    const box = document.getElementById('boss-phase-box');
-    if (!box) return;
-
-    if (bossPhaseIdx >= DATA.bossPhases.length) {
-      const stu = currentStudent();
-      if (stu) {
-        stu.bossScore = bossScore;
-        saveStorage();
-      }
-      const rank = bossScore >= 86 ? 'RANK S • PENGAYAAN' : bossScore >= 75 ? 'RANK A • TUNTAS KKTP' : 'RANK B • REMEDIAL';
-      const statusText =
-        bossScore >= 86
-          ? 'Nilai ≥ 86 — lanjut ke Menara Pengayaan.'
-          : bossScore >= 75
-          ? 'Mencapai KKTP (75–85).'
-          : 'Di bawah KKTP (< 75) — coba Bengkel Remedial.';
-
-      box.innerHTML = `
-        <div class="stack" style="text-align:center; align-items:center;">
-          <span class="gem-badge ${bossScore >= 75 ? 'gem-emerald' : 'gem-crimson'}">${rank}</span>
-          <h2 style="color:var(--gold-light); font-size:1.65rem;">Skor Evaluasi Sumatif: ${bossScore} / 100</h2>
-          <p style="font-size:0.9rem; color:var(--text-body); max-width:560px;">${statusText}</p>
-          <div class="flex-wrap" style="justify-content:center;">
-            <button class="rpg-btn rpg-btn-sm" id="btn-boss-retry">↺ Lawan Ulang Boss</button>
-            ${
-              bossScore >= 86
-                ? `<button class="rpg-btn rpg-btn-gold" id="btn-go-enrich">🚀 Buka Menara Pengayaan →</button>`
-                : bossScore < 75
-                ? `<button class="rpg-btn rpg-btn-teal" id="btn-go-rem">🛠️ Buka Bengkel Remedial →</button>`
-                : `<button class="rpg-btn rpg-btn-gold" data-view="q5">📜 Buka Menara Grimoire →</button>`
-            }
-          </div>
-        </div>
-      `;
-      document.getElementById('btn-boss-retry')?.addEventListener('click', initQuest4Boss);
-      document.getElementById('btn-go-enrich')?.addEventListener('click', () => { switchStudentView('q5'); switchQ5Tab('pengayaan'); });
-      document.getElementById('btn-go-rem')?.addEventListener('click', () => { switchStudentView('q5'); switchQ5Tab('remedial'); });
-
-      awardQuest('q4', 200, 'abstraction');
-      return;
-    }
-
-    const phase = DATA.bossPhases[bossPhaseIdx];
-    const codeHtml = phase.snippet
-      ? `<div class="code-scroll-drawer" style="margin:10px 0;"><div class="code-lines" style="max-height:140px;">${HL.renderCodeLines(phase.snippet)}</div></div>`
-      : '';
-
-    box.innerHTML = `
-      <div class="flex-wrap" style="justify-content:space-between; margin-bottom:8px;">
-        <span class="gem-badge gem-crimson">${phase.title}</span>
-        <span class="gem-badge">⚡ ${phase.attackName}</span>
-      </div>
-      <p style="font-size:0.94rem; color:var(--text-bright); font-weight:600;">${phase.prompt}</p>
-      ${codeHtml}
-      <div class="choice-grid">
-        ${phase.opts
-          .map((opt, oi) => `
-            <button class="spell-choice-btn boss-opt-btn" data-oi="${oi}">
-              <span class="gem-badge" style="padding:2px 8px;">${String.fromCharCode(65 + oi)}</span>
-              <span>${HL.escapeHtml(opt)}</span>
-            </button>
-          `)
-          .join('')}
-      </div>
-      <div id="boss-fb" style="margin-top:12px; font-size:0.84rem; display:none;"></div>
+    document.getElementById('victory-hero-img').src = hero.img;
+    document.getElementById('victory-summary').innerHTML = `
+      <strong>${HL.escapeHtml(stu.nama)}</strong> (${hero.name} — ${hero.cls}) menaklukkan seluruh 5 Wilayah Nusantara Realm!<br/>
+      <span class="gem-badge" style="margin-top:8px;">${rank} • Lv.${calcLevel(stu.xp)} • ${stu.xp} XP</span>
     `;
-
-    box.querySelectorAll('.boss-opt-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (bossLocked) return;
-        bossLocked = true;
-        const oi = Number(btn.dataset.oi);
-        const ok = oi === phase.ans;
-        const fb = document.getElementById('boss-fb');
-
-        box.querySelectorAll('.boss-opt-btn').forEach((b) => {
-          b.disabled = true;
-          const idx = Number(b.dataset.oi);
-          if (idx === phase.ans) b.classList.add('correct');
-          else if (idx === oi) b.classList.add('wrong');
-        });
-
-        if (ok) {
-          bossScore += phase.weight;
-          bossHp = Math.max(0, bossHp - phase.weight);
-          SFX?.fireball();
-          SIM.animateCard('boss-player-card', 'lunge-right', 420);
-          SIM.animateCard('boss-enemy-card', 'hit-shake', 460);
-          SIM.spawnPopup('boss-enemy-card', `-${phase.weight} HP 🔥`);
-          if (fb) {
-            fb.style.display = 'block';
-            fb.style.color = '#6ee7b7';
-            fb.textContent = `✓ TELAK! ${phase.attackName} mengenai Malakor (-${phase.weight} HP)! ${phase.key}`;
-          }
-        } else {
-          heroHp = Math.max(15, heroHp - 18);
-          SFX?.error();
-          SIM.animateCard('boss-enemy-card', 'lunge-left', 420);
-          SIM.animateCard('boss-player-card', 'hit-shake', 460);
-          SIM.spawnPopup('boss-player-card', '-18 HP 👾');
-          if (fb) {
-            fb.style.display = 'block';
-            fb.style.color = '#fda4af';
-            fb.textContent = `✕ Malakor menyerang balik! Pembahasan: ${phase.key}`;
-          }
-        }
-
-        renderBossBars();
-        setTimeout(() => {
-          bossPhaseIdx++;
-          bossLocked = false;
-          renderBossPhase();
-        }, 1650);
-      });
-    });
-  }
-
-  /* ========================================================================
-     QUEST 5: MENARA GRIMOIRE (LKPD, REMEDIAL, PENGAYAAN, GLOSARIUM)
-     ======================================================================== */
-  function switchQ5Tab(tab) {
-    document.querySelectorAll('#q5-tabs .tab-pill').forEach((b) => b.classList.toggle('active', b.dataset.q5 === tab));
-    ['lkpd', 'remedial', 'pengayaan', 'glosarium'].forEach((k) => {
-      const el = document.getElementById(`q5-pane-${k}`);
-      if (el) el.style.display = k === tab ? 'flex' : 'none';
-    });
-  }
-
-  function renderQuest5LKPD() {
-    const stu = currentStudent();
-    const list = document.getElementById('q5-lkpd-list');
-    if (!list || !stu) return;
-
-    const checks = stu.lkpdChecks || {};
-    const doneCount = DATA.lkpdSteps.filter((s) => checks[s.id]).length;
-    const pill = document.getElementById('lkpd-done-pill');
-    if (pill) pill.textContent = `${doneCount} / ${DATA.lkpdSteps.length} Selesai`;
-
-    list.innerHTML = DATA.lkpdSteps
-      .map((s) => {
-        const checked = Boolean(checks[s.id]);
-        return `
-          <label class="fantasy-subcard" style="cursor:pointer; display:flex; gap:10px; align-items:flex-start; border-color:${checked ? 'var(--emerald-main)' : 'rgba(232,184,75,0.24)'};">
-            <input type="checkbox" data-lkpd="${s.id}" ${checked ? 'checked' : ''} style="margin-top:4px; accent-color:var(--teal-main); width:17px; height:17px;" />
-            <div>
-              <div class="flex-wrap" style="gap:6px;">
-                <strong style="font-size:0.86rem; color:var(--gold-light);">${s.title}</strong>
-                <span class="gem-badge gem-teal" style="padding:1px 7px; font-size:0.65rem;">${s.time}</span>
-              </div>
-              <p style="font-size:0.78rem; color:var(--text-body); margin-top:4px;">${s.desc}</p>
-            </div>
-          </label>
-        `;
-      })
+    document.getElementById('victory-relics-row').innerHTML = DATA.relics
+      .map((r) => `<img src="${r.img}" alt="${r.name}" title="${r.name}" style="width:58px; height:58px;" />`)
       .join('');
-
-    list.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        SFX?.click();
-        stu.lkpdChecks = stu.lkpdChecks || {};
-        stu.lkpdChecks[cb.dataset.lkpd] = cb.checked;
-        saveStorage();
-        renderQuest5LKPD();
-        const allDone = DATA.lkpdSteps.every((st) => stu.lkpdChecks[st.id]);
-        if (allDone) awardQuest('q5', 100, null);
-      });
-    });
-
-    const rFav = document.getElementById('student-ref-fav');
-    const rAsk = document.getElementById('student-ref-ask');
-    if (rFav) rFav.value = stu.refFav || '';
-    if (rAsk) rAsk.value = stu.refAsk || '';
+    showStudentView('victory');
   }
 
-  function initQuest5Static() {
-    document.querySelectorAll('#q5-tabs .tab-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        SFX?.click();
-        switchQ5Tab(btn.dataset.q5);
-      });
-    });
+  function initBattleBindings() {
+    document.getElementById('btn-skill-potion')?.addEventListener('click', () => BATTLE.usePotion());
+    document.getElementById('btn-skill-guard')?.addEventListener('click', () => BATTLE.useGuard());
+    document.getElementById('btn-skill-ult')?.addEventListener('click', () => BATTLE.useUltimate());
 
-    document.getElementById('btn-save-student-ref')?.addEventListener('click', () => {
+    BATTLE.onStageComplete = (stage, accuracy, goNext, isDefeat = false) => {
       const stu = currentStudent();
       if (!stu) return;
-      stu.refFav = document.getElementById('student-ref-fav')?.value || '';
-      stu.refAsk = document.getElementById('student-ref-ask')?.value || '';
-      if (!stu.refSaved) {
-        stu.refSaved = true;
-        stu.xp = (stu.xp || 0) + 20;
+
+      // Stealth Assessment: record best accuracy per OOP pillar silently
+      stu.pillars = stu.pillars || {};
+      const prev = stu.pillars[stage.pillarKey];
+      if (typeof prev !== 'number' || accuracy > prev) {
+        stu.pillars[stage.pillarKey] = accuracy;
       }
-      saveStorage();
-      renderStudentHUD();
-      SFX?.heal();
-      showToast('💾 Refleksi petualang tersimpan! (+20 XP)');
-    });
 
-    // Enrichment Cards
-    const enWrap = document.getElementById('q5-enrichment-list');
-    if (enWrap) {
-      enWrap.innerHTML = DATA.enrichmentChallenges
-        .map((c, idx) => `
-          <div class="fantasy-subcard stack" style="gap:8px;">
-            <div class="flex-wrap" style="justify-content:space-between;">
-              <strong style="color:var(--gold-light);">${c.title}</strong>
-              <button class="rpg-btn rpg-btn-sm" data-copy-en="${idx}">📋 Salin Kode</button>
-            </div>
-            <p style="font-size:0.84rem; color:var(--text-body);">${c.desc}</p>
-            <div class="code-scroll-drawer" style="margin-top:0;"><div class="code-lines">${HL.renderCodeLines(c.code)}</div></div>
-          </div>
-        `)
-        .join('');
-      enWrap.querySelectorAll('[data-copy-en]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const item = DATA.enrichmentChallenges[Number(b.dataset.copyEn)];
-          if (item) copyCode(item.code, item.title);
-        });
-      });
-    }
+      if (!isDefeat) {
+        let unlockedRelic = null;
+        if (!stu.clearedStages.includes(stage.id)) {
+          stu.clearedStages.push(stage.id);
+          stu.xp = (stu.xp || 0) + stage.xp;
+        }
+        if (stage.relic && !stu.relics.includes(stage.relic)) {
+          stu.relics.push(stage.relic);
+          unlockedRelic = DATA.relics.find((r) => r.id === stage.relic);
+        }
+        saveStorage();
+        renderStudentHUD();
+        renderWorldMap();
 
-    // Remedial Compiler
-    const remAns = [
-      { id: 'rem-1', ans: 'private' },
-      { id: 'rem-2', ans: 'private' },
-      { id: 'rem-3', ans: 'merk' },
-      { id: 'rem-4', ans: 'k' },
-      { id: 'rem-5', ans: 'extends' },
-      { id: 'rem-6', ans: 'super' }
-    ];
-    document.getElementById('btn-rem-hint-toggle')?.addEventListener('click', () => {
-      SFX?.click();
-      const b = document.getElementById('rem-hint-banner');
-      if (b) b.style.display = b.style.display === 'none' ? 'block' : 'none';
-    });
-    document.getElementById('btn-rem-clear')?.addEventListener('click', () => {
-      remAns.forEach((r) => {
-        const el = document.getElementById(r.id);
-        if (el) { el.value = ''; el.classList.remove('ok', 'err'); }
-      });
-      document.getElementById('rem-output').textContent = 'Siap mengompilasi 6 rune...';
-    });
-    document.getElementById('btn-rem-run')?.addEventListener('click', () => {
-      let wrong = 0;
-      remAns.forEach((r) => {
-        const el = document.getElementById(r.id);
-        const ok = (el?.value || '').trim() === r.ans;
-        if (el) { el.classList.toggle('ok', ok); el.classList.toggle('err', !ok); }
-        if (!ok) wrong++;
-      });
-      const out = document.getElementById('rem-output');
-      if (wrong === 0) {
-        SFX?.victory();
-        out.style.color = '#6ee7b7';
-        out.innerHTML = '✓ BUILD SUCCESSFUL! Motor melaju!<br/>→ setKecepatan(-40) ditahan ke 0 km/jam<br/>→ new Motor("Yamaha", 60).klakson() → "Yamaha berbunyi: Tin! Tin!"';
-        awardQuest('q5', 100, null);
+        if (!goNext && unlockedRelic) {
+          const modal = document.getElementById('reward-modal');
+          document.getElementById('reward-img').src = unlockedRelic.img;
+          document.getElementById('reward-title').textContent = unlockedRelic.name;
+          document.getElementById('reward-desc').textContent = `+${stage.xp} XP • ${unlockedRelic.sub}`;
+          modal?.classList.add('open');
+        }
+
+        if (goNext) {
+          const nextIdx = STAGE_ORDER.indexOf(stage.id) + 1;
+          if (nextIdx < STAGE_ORDER.length) {
+            enterStage(STAGE_ORDER[nextIdx]);
+          } else {
+            showVictoryHall();
+          }
+        }
       } else {
-        SFX?.error();
-        out.style.color = '#fda4af';
-        out.textContent = `✕ Masih ada ${wrong} rune yang kurang tepat (berwarna merah). Klik "💡 Petunjuk" jika butuh bantuan!`;
+        saveStorage();
       }
+    };
+  }
+
+  /* ========================================================================
+     3. ANYTIME CODEX MODAL (GLOSARIUM + 4 FILE JAVA)
+     ======================================================================== */
+  function initCodex() {
+    const modal = document.getElementById('codex-modal');
+    const openCodex = () => {
+      SFX?.click();
+      modal?.classList.add('open');
+      renderCodexCode(activeCodexFile);
+    };
+    const closeCodex = () => {
+      SFX?.click();
+      modal?.classList.remove('open');
+    };
+
+    document.getElementById('btn-open-codex')?.addEventListener('click', openCodex);
+    document.getElementById('btn-victory-codex')?.addEventListener('click', openCodex);
+    document.getElementById('btn-close-codex')?.addEventListener('click', closeCodex);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeCodex(); });
+
+    document.querySelectorAll('#codex-tabs .tab-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        SFX?.click();
+        const t = btn.dataset.ctab;
+        document.querySelectorAll('#codex-tabs .tab-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('codex-pane-gloss').style.display = t === 'gloss' ? 'flex' : 'none';
+        document.getElementById('codex-pane-code').style.display = t === 'code' ? 'flex' : 'none';
+      });
     });
 
-    // Glossary Search
-    function renderGrimoire(q = '') {
-      const grid = document.getElementById('grimoire-grid');
+    function renderGloss(q = '') {
+      const grid = document.getElementById('codex-gloss-grid');
       if (!grid) return;
       const kw = q.trim().toLowerCase();
       const items = DATA.glossary.filter(
@@ -1052,21 +446,163 @@
         .map((g) => `
           <div class="grimoire-card">
             <div class="flex-wrap" style="justify-content:space-between;">
-              <strong style="color:var(--gold-light); font-family:var(--font-fantasy);">${g.term}</strong>
-              <span class="gem-badge gem-teal" style="padding:1px 8px; font-size:0.65rem;">${g.cat}</span>
+              <strong style="color:var(--gold-light); font-family:var(--font-fantasy); font-size:0.9rem;">${g.term}</strong>
+              <span class="gem-badge gem-teal" style="padding:1px 7px; font-size:0.64rem;">${g.cat}</span>
             </div>
-            <p style="font-size:0.8rem; color:var(--text-body); flex:1;">${g.def}</p>
-            <code style="font-size:0.74rem; color:var(--teal-main); background:var(--bg-inset); padding:5px 8px; border-radius:7px;">${HL.escapeHtml(g.code)}</code>
+            <p style="font-size:0.78rem; color:var(--text-body);">${g.def}</p>
+            <code style="font-size:0.72rem; color:var(--teal-main); background:var(--bg-inset); padding:4px 7px; border-radius:6px;">${HL.escapeHtml(g.code)}</code>
           </div>
         `)
         .join('');
     }
-    document.getElementById('grimoire-search')?.addEventListener('input', (e) => renderGrimoire(e.target.value));
-    renderGrimoire();
+    document.getElementById('codex-search')?.addEventListener('input', (e) => renderGloss(e.target.value));
+    renderGloss();
+
+    function renderCodexCode(file) {
+      activeCodexFile = file;
+      const body = document.getElementById('codex-code-lines');
+      if (body) body.innerHTML = HL.renderCodeLines(DATA.javaFiles[file] || '');
+      document.querySelectorAll('#codex-code-tabs .code-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.file === file);
+      });
+    }
+    document.querySelectorAll('#codex-code-tabs .code-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { SFX?.click(); renderCodexCode(btn.dataset.file); });
+    });
+    document.getElementById('btn-copy-codex')?.addEventListener('click', () => {
+      copyCode(DATA.javaFiles[activeCodexFile] || '', activeCodexFile);
+    });
   }
 
   /* ========================================================================
-     TEACHER GRANDMASTER SANCTUARY (PORTAL GURU)
+     4. 3-STEP INTERACTIVE SPOTLIGHT COACHMARK TOUR (NO OVEREXPLAIN!)
+     ======================================================================== */
+  let tourActive = false;
+  let tourIdx = 0;
+
+  function isVisibleEl(el) {
+    if (!el) return false;
+    if (window.getComputedStyle(el).display === 'none') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function getTourSteps() {
+    return [
+      {
+        getTarget: () => {
+          const mapBox = document.getElementById('map-stage-box');
+          return isVisibleEl(mapBox) ? mapBox : document.getElementById('quest-quick-grid');
+        },
+        title: '5 Wilayah Berurutan',
+        desc: 'Kalahkan penjaga dari Stage 1 sampai Stage 5. Wilayah bergembok 🔒 terbuka otomatis setelah stage sebelumnya tuntas.',
+        interactive: false
+      },
+      {
+        getTarget: () => document.getElementById('hud-relics-box'),
+        title: '4 Relik OOP',
+        desc: 'Kumpulkan 4 Relik dari Stage 1–4. Pakai 📖 Codex di sebelah kanan kapan saja jika butuh referensi sintaks Java.',
+        interactive: false
+      },
+      {
+        getTarget: () => {
+          const pin = document.querySelector('#map-pins-layer [data-stage="s1"]');
+          return isVisibleEl(pin) ? pin : document.querySelector('#quest-quick-grid [data-stage="s1"]');
+        },
+        title: 'Mulai di Stage 1',
+        desc: 'Klik langsung Hutan Instansiasi yang disorot untuk memasuki pertarungan pertama.',
+        actionHint: '👆 Klik Stage 1 yang bersinar.',
+        interactive: true
+      }
+    ];
+  }
+
+  function positionTour() {
+    if (!tourActive) return;
+    const step = getTourSteps()[tourIdx];
+    const target = step?.getTarget();
+    const spot = document.getElementById('tour-spotlight');
+    const tip = document.getElementById('tour-tooltip');
+    if (!target || !spot || !tip) return;
+
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    const sTop = Math.max(4, r.top - pad);
+    const sLeft = Math.max(4, r.left - pad);
+    const sW = Math.min(window.innerWidth - 8, r.width + pad * 2);
+    const sH = Math.min(window.innerHeight - 8, r.height + pad * 2);
+
+    spot.style.top = `${sTop}px`;
+    spot.style.left = `${sLeft}px`;
+    spot.style.width = `${sW}px`;
+    spot.style.height = `${sH}px`;
+
+    const tipW = Math.min(360, window.innerWidth - 24);
+    const tipH = tip.offsetHeight || 175;
+    let tLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, sLeft + sW / 2 - tipW / 2));
+    let tTop = sTop + sH + 14;
+    if (tTop + tipH > window.innerHeight - 12) tTop = sTop - tipH - 14;
+    if (tTop < 12) tTop = Math.max(12, window.innerHeight - tipH - 14);
+
+    tip.style.left = `${tLeft}px`;
+    tip.style.top = `${tTop}px`;
+  }
+
+  function renderTourStep() {
+    const steps = getTourSteps();
+    const step = steps[tourIdx];
+    if (!step) return;
+    const target = step.getTarget();
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    const blocker = document.getElementById('tour-blocker');
+    blocker?.classList.add('open');
+    blocker?.classList.toggle('allow-target', Boolean(step.interactive));
+    document.getElementById('tour-spotlight')?.classList.add('open');
+    document.getElementById('tour-tooltip')?.classList.add('open');
+
+    document.getElementById('tour-step-tag').textContent = `${tourIdx + 1} / ${steps.length}`;
+    document.getElementById('tour-dots').innerHTML = steps
+      .map((_, i) => `<span class="tour-dot ${i === tourIdx ? 'active' : i < tourIdx ? 'done' : ''}"></span>`)
+      .join('');
+    document.getElementById('tour-title').textContent = step.title;
+    document.getElementById('tour-desc').textContent = step.desc;
+
+    const hint = document.getElementById('tour-action-hint');
+    hint.style.display = step.actionHint ? 'block' : 'none';
+    hint.textContent = step.actionHint || '';
+
+    document.getElementById('btn-tour-prev').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+    document.getElementById('btn-tour-next').textContent = tourIdx === steps.length - 1 ? 'Mulai Stage 1 →' : 'Lanjut →';
+
+    positionTour();
+    setTimeout(positionTour, 220);
+  }
+
+  function startTutorial() {
+    showStudentView('map');
+    tourActive = true;
+    tourIdx = 0;
+    SFX?.tutorialStep();
+    renderTourStep();
+  }
+
+  function closeTutorial(markDone = true, launchStage = null) {
+    tourActive = false;
+    document.getElementById('tour-blocker')?.classList.remove('open', 'allow-target');
+    document.getElementById('tour-spotlight')?.classList.remove('open');
+    document.getElementById('tour-tooltip')?.classList.remove('open');
+
+    const stu = currentStudent();
+    if (stu && markDone && !stu.tutorialDone) {
+      stu.tutorialDone = true;
+      saveStorage();
+    }
+    if (launchStage) enterStage(launchStage);
+  }
+
+  /* ========================================================================
+     5. PORTAL GURU (STEALTH PER-PILLAR ASSESSMENT DASHBOARD)
      ======================================================================== */
   const gTimer = { idx: 0, sec: 20 * 60, running: false, intId: null };
   const rubricState = { konsep: 4, fungsional: 4, kreativitas: 4, kolaborasi: 4 };
@@ -1078,8 +614,7 @@
   function enterTeacherSanctuary() {
     showScreen('screen-teacher');
     SFX?.setBgmMode('kingdom');
-    const nameEl = document.getElementById('teacher-hud-name');
-    if (nameEl) nameEl.textContent = session?.teacherName || 'Grandmaster Pengajar';
+    document.getElementById('teacher-hud-name').textContent = session?.teacherName || 'Guru PPLG';
     renderTeacherRoster();
     syncAudioButtons();
   }
@@ -1087,31 +622,35 @@
   function renderTeacherRoster() {
     const tbody = document.getElementById('guru-roster-tbody');
     if (!tbody) return;
-    const list = Object.values(roster);
+    const list = Object.values(roster).filter((s) => s.key !== '__guru_demo__');
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Belum ada siswa yang login di perangkat ini. Klik <strong>"✨ Tambah Simulasi 3 Siswa"</strong> untuk melihat contoh rekap!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">Belum ada data pemain. Klik <strong>+ Data Contoh</strong> untuk simulasi.</td></tr>`;
       return;
     }
+
+    const fmtCell = (val) => (typeof val === 'number' ? `${val}` : '—');
     tbody.innerHTML = list
       .map((s) => {
-        const hero = getHeroById(s.heroId);
-        const lvl = calcLevel(s.xp);
-        let kktpBadge = `<span class="gem-badge">Belum Boss</span>`;
-        if (typeof s.bossScore === 'number') {
-          if (s.bossScore >= 86) kktpBadge = `<span class="gem-badge gem-emerald">Pengayaan (≥86)</span>`;
-          else if (s.bossScore >= 75) kktpBadge = `<span class="gem-badge gem-teal">Tuntas KKTP</span>`;
-          else kktpBadge = `<span class="gem-badge gem-crimson">Remedial (&lt;75)</span>`;
+        const p = s.pillars || {};
+        const avg = calcOverallAverage(p);
+        let kktp = `<span class="gem-badge">Proses</span>`;
+        if (typeof avg === 'number') {
+          if (avg >= 86) kktp = `<span class="gem-badge gem-emerald">Pengayaan</span>`;
+          else if (avg >= 75) kktp = `<span class="gem-badge gem-teal">Tuntas</span>`;
+          else kktp = `<span class="gem-badge gem-crimson">Remedial</span>`;
         }
         return `
           <tr>
             <td><strong>${HL.escapeHtml(s.nama)}</strong></td>
             <td>${HL.escapeHtml(s.kelas)} / ${HL.escapeHtml(s.kelompok)}</td>
-            <td>${hero.name} (${hero.cls})</td>
-            <td>${HL.escapeHtml(s.style)}</td>
-            <td>Lv.${lvl} • ${s.xp || 0} XP (${s.relics.length}/4 Relik)</td>
-            <td>${s.diagScore !== null ? s.diagScore + '%' : '—'}</td>
-            <td><strong>${s.bossScore !== null ? s.bossScore : '—'}</strong></td>
-            <td>${kktpBadge}</td>
+            <td>${s.clearedStages.length}/5</td>
+            <td>${fmtCell(p.dasar)}</td>
+            <td>${fmtCell(p.enkapsulasi)}</td>
+            <td>${fmtCell(p.pewarisan)}</td>
+            <td>${fmtCell(p.polimorfisme)}</td>
+            <td>${fmtCell(p.abstraksi)}</td>
+            <td><strong>${avg !== null ? avg : '—'}</strong></td>
+            <td>${kktp}</td>
           </tr>
         `;
       })
@@ -1119,31 +658,28 @@
   }
 
   function initTeacherPortal() {
-    // Tabs
     document.querySelectorAll('#guru-tabs .tab-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         SFX?.click();
         const t = btn.dataset.gtab;
         document.querySelectorAll('#guru-tabs .tab-pill').forEach((b) => b.classList.toggle('active', b === btn));
-        ['roster', 'rubrik', 'presentasi'].forEach((k) => {
+        ['roster', 'rubrik', 'bank'].forEach((k) => {
           const el = document.getElementById(`gtab-${k}`);
-          if (el) el.style.display = k === t ? (k === 'rubrik' ? 'flex' : 'block') : 'none';
+          if (el) el.style.display = k === t ? 'flex' : 'none';
         });
       });
     });
 
-    // Seed Demo Students
     document.getElementById('btn-seed-students')?.addEventListener('click', () => {
       SFX?.heal();
-      const samples = [
-        { key: 'demo_raka', nama: 'Raka Pratama', kelas: 'X PPLG 1', kelompok: 'Kelompok 1', heroId: 'warrior', style: 'Kinestetik', xp: 520, clearedQuests: ['q1','q2','q3','q4'], relics: ['inheritance','encapsulation','polymorphism','abstraction'], diagScore: 100, bossScore: 95, lkpdChecks: {} },
-        { key: 'demo_nadia', nama: 'Nadia Kusuma', kelas: 'X PPLG 1', kelompok: 'Kelompok 2', heroId: 'mage', style: 'Visual', xp: 410, clearedQuests: ['q1','q2','q3','q4'], relics: ['inheritance','encapsulation','polymorphism','abstraction'], diagScore: 80, bossScore: 80, lkpdChecks: {} },
-        { key: 'demo_bagas', nama: 'Bagas Saputra', kelas: 'X PPLG 1', kelompok: 'Kelompok 3', heroId: 'archer', style: 'Auditori', xp: 240, clearedQuests: ['q1','q2','q4'], relics: ['inheritance','encapsulation'], diagScore: 60, bossScore: 65, lkpdChecks: {} }
-      ];
-      samples.forEach((s) => { roster[s.key] = s; });
+      [
+        { key: 'demo_raka', nama: 'Raka Pratama', kelas: 'X PPLG 1', kelompok: 'Kel 1', heroId: 'warrior', xp: 770, clearedStages: ['s1','s2','s3','s4','s5'], relics: ['r_dasar','r_encap','r_inherit','r_poly'], pillars: { dasar: 100, enkapsulasi: 92, pewarisan: 88, polimorfisme: 90, abstraksi: 95 }, tutorialDone: true },
+        { key: 'demo_nadia', nama: 'Nadia Kusuma', kelas: 'X PPLG 1', kelompok: 'Kel 2', heroId: 'mage', xp: 520, clearedStages: ['s1','s2','s3','s4'], relics: ['r_dasar','r_encap','r_inherit','r_poly'], pillars: { dasar: 85, enkapsulasi: 80, pewarisan: 78, polimorfisme: 80 }, tutorialDone: true },
+        { key: 'demo_bagas', nama: 'Bagas Saputra', kelas: 'X PPLG 1', kelompok: 'Kel 3', heroId: 'archer', xp: 220, clearedStages: ['s1','s2'], relics: ['r_dasar','r_encap'], pillars: { dasar: 75, enkapsulasi: 60, pewarisan: 55 }, tutorialDone: true }
+      ].forEach((s) => { roster[s.key] = s; });
       saveStorage();
       renderTeacherRoster();
-      showToast('✨ 3 profil siswa contoh ditambahkan ke tabel rekap.');
+      showToast('Data simulasi 3 siswa ditambahkan.');
     });
 
     document.getElementById('btn-print-rekap')?.addEventListener('click', () => window.print());
@@ -1151,10 +687,10 @@
       roster = {};
       saveStorage();
       renderTeacherRoster();
-      showToast('🗑️ Rekap siswa telah dibersihkan.');
+      showToast('Rekap siswa dikosongkan.');
     });
 
-    // Teacher Timer 4 JP
+    // 4 JP Timer
     const phasesWrap = document.getElementById('guru-timer-phases');
     function renderGTimer() {
       const t = fmtTime(gTimer.sec);
@@ -1189,7 +725,7 @@
         gTimer.running = true;
         gTimer.intId = setInterval(() => {
           if (gTimer.sec > 0) { gTimer.sec--; renderGTimer(); }
-          else { clearInterval(gTimer.intId); gTimer.running = false; SFX?.victory(); showToast('⏰ Waktu fase selesai!'); renderGTimer(); }
+          else { clearInterval(gTimer.intId); gTimer.running = false; SFX?.victory(); showToast('Waktu fase selesai.'); renderGTimer(); }
         }, 1000);
       }
       renderGTimer();
@@ -1202,41 +738,25 @@
     });
     renderGTimer();
 
-    // Projector Toggle & Demo Student Mode
     document.getElementById('btn-guru-projector')?.addEventListener('click', () => {
-      const on = document.body.classList.toggle('projector-mode');
-      showToast(on ? '📽 Mode Proyektor aktif (font diperbesar untuk Smart TV).' : 'Mode Proyektor dimatikan.');
+      document.body.classList.toggle('projector-mode');
     });
 
     document.getElementById('btn-guru-preview-game')?.addEventListener('click', () => {
       const demoKey = '__guru_demo__';
-      if (!roster[demoKey]) {
-        roster[demoKey] = {
-          key: demoKey,
-          nama: session?.teacherName || 'Mode Demo Guru',
-          kelas: 'Demo Kelas',
-          kelompok: 'Proyektor',
-          heroId: 'warrior',
-          style: 'Visual',
-          xp: 300,
-          clearedQuests: [],
-          relics: [],
-          diagScore: null,
-          bossScore: null,
-          lkpdChecks: {}
-        };
-      }
+      roster[demoKey] = {
+        key: demoKey, nama: 'Demo Guru', kelas: 'Proyektor', kelompok: 'Guru',
+        heroId: 'warrior', xp: 400, clearedStages: [], relics: [], pillars: {}, tutorialDone: true
+      };
       session.studentKey = demoKey;
       session.previewingAsStudent = true;
       saveStorage();
       enterStudentRealm();
-      switchStudentView('q3');
-      showToast('⚔️ Demo Arena Siswa aktif — klik "👑 Ruang Guru" kapan saja untuk kembali.');
     });
 
     // Rubric Calculator
     const rubWrap = document.getElementById('guru-rubric-sliders');
-    function recalcGuruRubric() {
+    function recalcRubric() {
       let proj = 0;
       DATA.rubricCriteria.forEach((c) => { proj += (rubricState[c.id] / 4) * c.weight; });
       const sum = Math.min(100, Math.max(0, Number(document.getElementById('gr-sumatif')?.value || 0)));
@@ -1244,17 +764,17 @@
       const fin = proj * 0.5 + sum * 0.3 + fmt * 0.2;
       document.getElementById('gr-final-val').textContent = fin.toFixed(1);
       const pill = document.getElementById('gr-kktp-pill');
-      if (fin >= 86) { pill.className = 'gem-badge gem-emerald'; pill.textContent = '86–100: Sangat Berkembang → Pengayaan'; }
-      else if (fin >= 75) { pill.className = 'gem-badge gem-teal'; pill.textContent = '75–85: Mencapai KKTP (Tuntas)'; }
-      else { pill.className = 'gem-badge gem-crimson'; pill.textContent = '< 75: Belum KKTP → Remedial'; }
+      if (fin >= 86) { pill.className = 'gem-badge gem-emerald'; pill.textContent = 'Pengayaan (≥86)'; }
+      else if (fin >= 75) { pill.className = 'gem-badge gem-teal'; pill.textContent = 'Tuntas (75–85)'; }
+      else { pill.className = 'gem-badge gem-crimson'; pill.textContent = 'Remedial (<75)'; }
     }
     if (rubWrap) {
       rubWrap.innerHTML = DATA.rubricCriteria
         .map((c) => `
           <div class="fantasy-subcard">
-            <div class="flex-wrap" style="justify-content:space-between; margin-bottom:6px;">
-              <strong style="font-size:0.86rem;">${c.name} (${c.weight}%)</strong>
-              <span id="gr-lbl-${c.id}" class="gem-badge">Skor 4 / 4</span>
+            <div class="flex-wrap" style="justify-content:space-between; margin-bottom:5px;">
+              <strong style="font-size:0.84rem;">${c.name} (${c.weight}%)</strong>
+              <span id="gr-lbl-${c.id}" class="gem-badge">4 / 4</span>
             </div>
             <input type="range" min="1" max="4" value="4" data-rc="${c.id}" style="width:100%; accent-color:var(--gold-main);" />
           </div>
@@ -1263,264 +783,71 @@
       rubWrap.querySelectorAll('input[type="range"]').forEach((r) => {
         r.addEventListener('input', () => {
           rubricState[r.dataset.rc] = Number(r.value);
-          document.getElementById(`gr-lbl-${r.dataset.rc}`).textContent = `Skor ${r.value} / 4`;
-          recalcGuruRubric();
+          document.getElementById(`gr-lbl-${r.dataset.rc}`).textContent = `${r.value} / 4`;
+          recalcRubric();
         });
       });
     }
-    document.getElementById('gr-sumatif')?.addEventListener('input', recalcGuruRubric);
-    document.getElementById('gr-formatif')?.addEventListener('input', recalcGuruRubric);
-    recalcGuruRubric();
+    document.getElementById('gr-sumatif')?.addEventListener('input', recalcRubric);
+    document.getElementById('gr-formatif')?.addEventListener('input', recalcRubric);
+    recalcRubric();
 
-    // Official Answer Keys Summary
-    const keyWrap = document.getElementById('guru-answer-keys');
-    if (keyWrap) {
-      keyWrap.innerHTML = `
-        <div class="fantasy-subcard">
-          <strong style="color:var(--gold-light); display:block; margin-bottom:8px;">🔑 Kunci Boss Battle / Sumatif B.3 (1–5)</strong>
-          <ol style="padding-left:18px; font-size:0.8rem; color:var(--text-body); display:flex; flex-direction:column; gap:6px;">
-            ${DATA.bossPhases.map((b) => `<li>${HL.escapeHtml(b.key)}</li>`).join('')}
-          </ol>
-        </div>
-        <div class="fantasy-subcard">
-          <strong style="color:var(--teal-main); display:block; margin-bottom:8px;">🔑 Kunci Diagnostik B.1 &amp; Remedial Motor</strong>
-          <ol style="padding-left:18px; font-size:0.8rem; color:var(--text-body); display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">
-            ${DATA.diagnosticCards.map((d) => `<li>${HL.escapeHtml(d.key)}</li>`).join('')}
-          </ol>
-          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--gold-light); background:var(--bg-inset); padding:8px 10px; border-radius:8px;">
-            Kunci 6 Rune Remedial: 1) private | 2) private | 3) merk | 4) k | 5) extends | 6) super
+    // Answer Key Bank for all 5 Stages
+    const bankGrid = document.getElementById('guru-bank-grid');
+    if (bankGrid) {
+      bankGrid.innerHTML = DATA.stages
+        .map((s) => `
+          <div class="fantasy-subcard">
+            <strong style="color:var(--gold-light); display:block; margin-bottom:6px;">${s.num} • ${s.pillarName}</strong>
+            <ul style="padding-left:16px; font-size:0.78rem; color:var(--text-body); display:flex; flex-direction:column; gap:4px;">
+              ${s.challenges.map((c) => `<li><strong>${HL.escapeHtml(c.opts[c.ans])}</strong> — ${HL.escapeHtml(c.note)}</li>`).join('')}
+            </ul>
           </div>
-        </div>
-      `;
+        `)
+        .join('');
     }
   }
 
   /* ========================================================================
-     INTERACTIVE CUTOUT SPOTLIGHT COACHMARK TOUR (5 REAL UI HIGHLIGHTS)
+     GLOBAL BINDINGS & AUDIO SYNC
      ======================================================================== */
-  let tourActive = false;
-  let tourIdx = 0;
-  let activeFocusEl = null;
-
-  function isVisibleEl(el) {
-    if (!el) return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden') return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-
-  function getTourSteps() {
-    return [
-      {
-        getTarget: () => document.getElementById('hud-hero-box'),
-        title: 'Profil Hero, Level & XP',
-        desc: 'Menampilkan akun, kelas, level, dan XP kamu. Setiap Quest yang selesai menambah XP dan otomatis tersimpan di browser.',
-        interactive: false
-      },
-      {
-        getTarget: () => document.getElementById('hud-relics-box'),
-        title: '4 Relik Pilar OOP',
-        desc: 'Awalnya masih redup. Selesaikan Quest 1 sampai Quest 4 untuk menyalakan keempat relik (Pewarisan, Enkapsulasi, Polimorfisme, Abstraksi).',
-        interactive: false
-      },
-      {
-        getTarget: () => document.getElementById('hud-actions-box'),
-        title: 'Audio, Bantuan & Keluar',
-        desc: 'Atur musik (🎵 BGM) dan efek suara (🔊 SFX) di sini. Tombol ❓ untuk memutar ulang panduan, dan 🚪 untuk ganti akun.',
-        interactive: false
-      },
-      {
-        getTarget: () => {
-          const mapBox = document.getElementById('map-stage-box');
-          return isVisibleEl(mapBox) ? mapBox : document.getElementById('quest-quick-grid');
-        },
-        title: 'Quest Berurutan (1 → 5)',
-        desc: 'Quest tidak bisa di-skip. Selesaikan Quest 1 dulu untuk membuka Quest 2, dan seterusnya hingga Quest 5. Quest bergembok 🔒 terbuka otomatis.',
-        interactive: false
-      },
-      {
-        getTarget: () => {
-          const pin = document.querySelector('#map-pins-layer [data-view="q1"]');
-          if (isVisibleEl(pin)) return pin;
-          return document.querySelector('#quest-quick-grid [data-view="q1"]');
-        },
-        title: 'Klik Quest 1 untuk Mulai',
-        desc: 'Quest 1 (Gerbang Pelatihan) sudah terbuka. Selesaikan 5 soal prasyarat Java di dalamnya untuk membuka Quest 2.',
-        actionHint: '👆 Klik langsung tombol Quest 1 yang disorot (atau tekan "Mulai Q1 →").',
-        interactive: true
-      }
-    ];
-  }
-
-  function clearFocusClass() {
-    if (activeFocusEl) {
-      activeFocusEl.classList.remove('tour-clickable-focus');
-      activeFocusEl = null;
-    }
-  }
-
-  function positionTourElements() {
-    if (!tourActive) return;
-    const steps = getTourSteps();
-    const step = steps[tourIdx];
-    const target = step?.getTarget();
-    const spot = document.getElementById('tour-spotlight');
-    const tip = document.getElementById('tour-tooltip');
-    if (!target || !spot || !tip) return;
-
-    const r = target.getBoundingClientRect();
-    const pad = 6;
-    const sTop = Math.max(4, r.top - pad);
-    const sLeft = Math.max(4, r.left - pad);
-    const sWidth = Math.min(window.innerWidth - 8, r.width + pad * 2);
-    const sHeight = Math.min(window.innerHeight - 8, r.height + pad * 2);
-
-    spot.style.top = `${sTop}px`;
-    spot.style.left = `${sLeft}px`;
-    spot.style.width = `${sWidth}px`;
-    spot.style.height = `${sHeight}px`;
-
-    // Position tooltip cleanly below or above spotlight without overflowing viewport
-    const tipW = Math.min(370, window.innerWidth - 24);
-    const tipH = tip.offsetHeight || 195;
-    let tLeft = sLeft + sWidth / 2 - tipW / 2;
-    tLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, tLeft));
-
-    let tTop = sTop + sHeight + 14;
-    if (tTop + tipH > window.innerHeight - 12) {
-      tTop = sTop - tipH - 14;
-    }
-    if (tTop < 12) {
-      tTop = Math.max(12, window.innerHeight - tipH - 14);
-    }
-
-    tip.style.left = `${tLeft}px`;
-    tip.style.top = `${tTop}px`;
-  }
-
-  function renderTourStep() {
-    const steps = getTourSteps();
-    const step = steps[tourIdx];
-    if (!step) return;
-
-    clearFocusClass();
-    const target = step.getTarget();
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    const blocker = document.getElementById('tour-blocker');
-    const spot = document.getElementById('tour-spotlight');
-    const tip = document.getElementById('tour-tooltip');
-    const tag = document.getElementById('tour-step-tag');
-    const dots = document.getElementById('tour-dots');
-    const title = document.getElementById('tour-title');
-    const desc = document.getElementById('tour-desc');
-    const hint = document.getElementById('tour-action-hint');
-    const prevBtn = document.getElementById('btn-tour-prev');
-    const nextBtn = document.getElementById('btn-tour-next');
-
-    blocker?.classList.add('open');
-    blocker?.classList.toggle('allow-target', Boolean(step.interactive));
-    spot?.classList.add('open');
-    tip?.classList.add('open');
-
-    if (step.interactive && target) {
-      target.classList.add('tour-clickable-focus');
-      activeFocusEl = target;
-    }
-
-    if (tag) tag.textContent = `${tourIdx + 1} / ${steps.length}`;
-    if (dots) {
-      dots.innerHTML = steps
-        .map((_, i) => `<span class="tour-dot ${i === tourIdx ? 'active' : i < tourIdx ? 'done' : ''}"></span>`)
-        .join('');
-    }
-    if (title) title.textContent = step.title;
-    if (desc) desc.textContent = step.desc;
-    if (hint) {
-      if (step.actionHint) {
-        hint.textContent = step.actionHint;
-        hint.style.display = 'block';
-      } else {
-        hint.style.display = 'none';
-      }
-    }
-    if (prevBtn) prevBtn.style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
-    if (nextBtn) {
-      nextBtn.textContent = tourIdx === steps.length - 1 ? 'Mulai Q1 →' : 'Lanjut →';
-    }
-
-    // Position immediately & again after scroll settles
-    positionTourElements();
-    setTimeout(positionTourElements, 220);
-  }
-
-  function startTutorial() {
-    switchStudentView('map');
-    tourActive = true;
-    tourIdx = 0;
-    SFX?.tutorialStep();
-    renderTourStep();
-  }
-
-  function closeTutorial(markDone = true, jumpQuest = null) {
-    tourActive = false;
-    clearFocusClass();
-    document.getElementById('tour-blocker')?.classList.remove('open', 'allow-target');
-    document.getElementById('tour-spotlight')?.classList.remove('open');
-    document.getElementById('tour-tooltip')?.classList.remove('open');
-
-    const stu = currentStudent();
-    if (stu && markDone && !stu.tutorialDone) {
-      stu.tutorialDone = true;
-      saveStorage();
-    }
-
-    if (jumpQuest) {
-      switchStudentView(jumpQuest);
-    }
-  }
-
   function syncAudioButtons() {
     const bgmOn = SFX?.isBgmEnabled();
     const sfxOn = SFX?.isEnabled();
     ['btn-bgm-toggle', 'btn-guru-bgm'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = bgmOn ? '🎵 BGM' : '🔇 BGM';
+      el.textContent = bgmOn ? '🎵' : '🔇';
       el.classList.toggle('audio-pill-on', Boolean(bgmOn));
     });
     ['btn-sfx-toggle', 'btn-guru-sfx'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = sfxOn ? '🔊 SFX' : '🔇 SFX';
+      el.textContent = sfxOn ? '🔊' : '🔇';
       el.classList.toggle('audio-pill-on', Boolean(sfxOn));
     });
   }
 
-  /* ========================================================================
-     GLOBAL ACTIONS & BOOTSTRAP
-     ======================================================================== */
   function bindGlobal() {
-    // Unlock audio smoothly on first user interaction if session restored
-    document.body.addEventListener('pointerdown', () => {
-      SFX?.unlockAudio();
-    }, { once: true });
+    document.body.addEventListener('pointerdown', () => SFX?.unlockAudio(), { once: true });
 
     document.body.addEventListener('click', (e) => {
-      const nav = e.target.closest('[data-view]');
-      if (nav) {
-        const dest = nav.dataset.view;
-        if (tourActive && dest === 'q1') {
+      const stageBtn = e.target.closest('[data-stage]');
+      if (stageBtn) {
+        const sid = stageBtn.dataset.stage;
+        if (tourActive && sid === 's1') {
           SFX?.portalEnter();
-          closeTutorial(true, 'q1');
+          closeTutorial(true, 's1');
           return;
         }
-        if (switchStudentView(dest)) {
-          SFX?.click();
-        }
+        enterStage(sid);
+        return;
+      }
+
+      const viewBtn = e.target.closest('[data-view]');
+      if (viewBtn) {
+        SFX?.click();
+        showStudentView(viewBtn.dataset.view);
       }
     });
 
@@ -1529,48 +856,27 @@
       document.getElementById('reward-modal')?.classList.remove('open');
     });
 
-    // Coachmark Tour triggers & navigation
+    // 3-Step Spotlight Tour controls
     document.getElementById('btn-open-tutorial')?.addEventListener('click', () => startTutorial());
-    document.getElementById('btn-tour-skip')?.addEventListener('click', () => {
-      SFX?.click();
-      closeTutorial(true, null);
-    });
+    document.getElementById('btn-tour-skip')?.addEventListener('click', () => { SFX?.click(); closeTutorial(true, null); });
     document.getElementById('btn-tour-prev')?.addEventListener('click', () => {
-      if (tourIdx > 0) {
-        tourIdx--;
-        SFX?.click();
-        renderTourStep();
-      }
+      if (tourIdx > 0) { tourIdx--; SFX?.click(); renderTourStep(); }
     });
     document.getElementById('btn-tour-next')?.addEventListener('click', () => {
       const steps = getTourSteps();
-      if (tourIdx < steps.length - 1) {
-        tourIdx++;
-        SFX?.tutorialStep();
-        renderTourStep();
-      } else {
-        SFX?.portalEnter();
-        closeTutorial(true, 'q1');
-      }
+      if (tourIdx < steps.length - 1) { tourIdx++; SFX?.tutorialStep(); renderTourStep(); }
+      else { SFX?.portalEnter(); closeTutorial(true, 's1'); }
     });
-    window.addEventListener('resize', positionTourElements);
-    window.addEventListener('scroll', positionTourElements, { passive: true });
+    window.addEventListener('resize', positionTour);
+    window.addEventListener('scroll', positionTour, { passive: true });
 
-    // Audio BGM & SFX Toggles (Student & Teacher HUD)
-    const handleToggleBgm = () => {
-      const on = SFX?.toggleBgm();
-      syncAudioButtons();
-      showToast(on ? '🎵 Musik Latar Fantasi dinyalakan!' : '🔇 Musik Latar dimatikan.');
-    };
-    const handleToggleSfx = () => {
-      const on = SFX?.toggle();
-      syncAudioButtons();
-      showToast(on ? '🔊 Efek Suara dinyalakan!' : '🔇 Efek Suara dimatikan.');
-    };
-    document.getElementById('btn-bgm-toggle')?.addEventListener('click', handleToggleBgm);
-    document.getElementById('btn-guru-bgm')?.addEventListener('click', handleToggleBgm);
-    document.getElementById('btn-sfx-toggle')?.addEventListener('click', handleToggleSfx);
-    document.getElementById('btn-guru-sfx')?.addEventListener('click', handleToggleSfx);
+    // Audio toggles
+    const toggleBgm = () => { SFX?.toggleBgm(); syncAudioButtons(); };
+    const toggleSfx = () => { SFX?.toggle(); syncAudioButtons(); };
+    document.getElementById('btn-bgm-toggle')?.addEventListener('click', toggleBgm);
+    document.getElementById('btn-guru-bgm')?.addEventListener('click', toggleBgm);
+    document.getElementById('btn-sfx-toggle')?.addEventListener('click', toggleSfx);
+    document.getElementById('btn-guru-sfx')?.addEventListener('click', toggleSfx);
 
     document.getElementById('btn-back-teacher')?.addEventListener('click', () => {
       SFX?.click();
@@ -1579,7 +885,7 @@
       enterTeacherSanctuary();
     });
 
-    const doLogout = () => {
+    const logout = () => {
       SFX?.click();
       closeTutorial(false, null);
       session = null;
@@ -1587,18 +893,16 @@
       saveStorage();
       showScreen('screen-login');
     };
-    document.getElementById('btn-logout-student')?.addEventListener('click', doLogout);
-    document.getElementById('btn-logout-guru')?.addEventListener('click', doLogout);
+    document.getElementById('btn-logout-student')?.addEventListener('click', logout);
+    document.getElementById('btn-logout-guru')?.addEventListener('click', logout);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     loadStorage();
     initParticles();
-    initLoginPortal();
-    initQuest1UI();
-    initQuest2Events();
-    initQuest3Events();
-    initQuest5Static();
+    initLogin();
+    initBattleBindings();
+    initCodex();
     initTeacherPortal();
     bindGlobal();
 

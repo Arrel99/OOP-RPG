@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="Golem Induk Penjaga Pewarisan">
+  <defs>
+    <radialGradient id="bgGol" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#382814"/>
+      <stop offset="55%" stop-color="#181626"/>
+      <stop offset="100%" stop-color="#090812"/>
+    </radialGradient>
+    <linearGradient id="stoneG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="55%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="goldG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="55%" stop-color="#e8b84b"/>
+      <stop offset="100%" stop-color="#925711"/>
+    </linearGradient>
+    <filter id="glowGol" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .gol-breath { animation: gBreathe 3.2s ease-in-out infinite; }
+      .gol-ring { transform-origin: 180px 148px; animation: gSpin 24s linear infinite; }
+      .gol-core { transform-origin: 180px 212px; animation: gCore 1.8s ease-in-out infinite; }
+      .mini-orb-l { animation: orbFloat 2.4s ease-in-out infinite; }
+      .mini-orb-r { animation: orbFloat 2.4s ease-in-out infinite 1.2s; }
+      @keyframes gBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+      @keyframes gSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes gCore { 0%, 100% { transform: scale(0.94); opacity: 0.78; } 50% { transform: scale(1.1); opacity: 1; } }
+      @keyframes orbFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    </style>
+  </defs>
+  <rect width="360" height="300" fill="url(#bgGol)"/>
+  <circle class="gol-ring" cx="180" cy="148" r="110" fill="none" stroke="#e8b84b" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="14 8"/>
+
+  <!-- Floating Subclass Sentinel Shards (extends) -->
+  <g class="mini-orb-l">
+    <polygon points="56,120 74,142 56,164 38,142" fill="#1e293b" stroke="#2dd4bf" stroke-width="2"/>
+    <circle cx="56" cy="142" r="5" fill="#2dd4bf" filter="url(#glowGol)"/>
+  </g>
+  <g class="mini-orb-r">
+    <polygon points="304,120 322,142 304,164 286,142" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+    <circle cx="304" cy="142" r="5" fill="#60a5fa" filter="url(#glowGol)"/>
+  </g>
+
+  <g class="gol-breath">
+    <!-- Massive Stone Shoulders -->
+    <polygon points="74,166 130,136 146,204 82,216" fill="url(#stoneG)" stroke="url(#goldG)" stroke-width="2.4"/>
+    <polygon points="286,166 230,136 214,204 278,216" fill="url(#stoneG)" stroke="url(#goldG)" stroke-width="2.4"/>
+    <!-- Ancient Candi Stone Torso -->
+    <polygon points="118,144 242,144 260,300 100,300" fill="url(#stoneG)" stroke="url(#goldG)" stroke-width="2.6"/>
+    <!-- Glowing Inheritance Core -->
+    <polygon points="180,174 218,212 180,254 142,212" fill="#141122" stroke="url(#goldG)" stroke-width="2.8"/>
+    <g class="gol-core">
+      <polygon points="180,188 204,212 180,238 156,212" fill="#e8b84b" filter="url(#glowGol)"/>
+      <circle cx="180" cy="212" r="7" fill="#fef08a"/>
+    </g>
+    <!-- Monolith Head & Crown Crest -->
+    <polygon points="146,66 180,44 214,66 222,134 180,148 138,134" fill="url(#stoneG)" stroke="url(#goldG)" stroke-width="2.5"/>
+    <polygon points="180,54 190,74 180,86 170,74" fill="#2dd4bf" filter="url(#glowGol)"/>
+    <rect x="152" y="98" width="22" height="9" rx="2" fill="#fef08a" filter="url(#glowGol)"/>
+    <rect x="186" y="98" width="22" height="9" rx="2" fill="#fef08a" filter="url(#glowGol)"/>
+  </g>
+</svg>
